@@ -12,8 +12,8 @@ silently changing its rationale.
 |---|---|---|---|---|
 | ADR-001 | 2026-12-05 | Toolchain | Phase 1 reproducible scaffold | Accepted |
 | ADR-002 | 2026-12-05 | Chain / ENS / Uniswap | Sepolia co-location; refresh ENS deployment artifacts | Accepted |
-| ADR-003 | | Hedera / payments | Verify Blocky402 and paid third-party providers | Proposed |
-| ADR-004 | | Hedera / DeFi | Verify SaucerSwap order support and oracle feed | Proposed |
+| ADR-003 | 2026-12-05 | Hedera / payments | Blocky402 x402 settlement with third-party paid sellers | Accepted |
+| ADR-004 | 2026-12-05 | Hedera / DeFi | Pyth Hermes oracle and SaucerSwap V2 conditional order manager | Accepted |
 | ADR-005 | 2026-12-05 | CCA / shares | Pin CCA v1.1.0 and seed immutable full-range liquidity | Accepted |
 
 ## ADR-005: Phase 3B CCA and shareholder accounting
@@ -102,23 +102,98 @@ silently changing its rationale.
 
 ## ADR-003: Hedera x402 settlement and paid providers
 
-- **Status:** Proposed — research belongs to Phase 5.
-- **Question:** Which official Blocky402 network, asset and facilitator apply?
-  Which independent x402 inference and data sellers will agents actually pay?
-- **Required evidence:** Official facilitator documentation and real provider
-  URLs, pricing, settlement networks and payment verification results.
-- **Constraint:** Builder-run sellers are not acceptable paid input providers;
-  builder-funded traffic is labelled `test` and excluded from reported P&L.
-- **Decision / alternatives / consequences / verification:** Not yet recorded.
+- **Date / status:** 2026-12-05 — Accepted.
+- **Area / SPEC sections:** SPEC §3.2 (paid inference and data inputs), §4.2
+  (HCS `PNL_LEDGER` cost lines), §7 (epoch scoring must subtract inference and
+  data costs).
+- **Context:** SPEC requires every agent to buy at least one inference and one
+  data input over x402 from third-party providers, paid from the agent's own
+  Hedera account. Builder-run sellers are not acceptable inputs, and builder-funded
+  traffic is labelled `test` and excluded from reported P&L.
+- **Decision:** Settle x402 payments on **Hedera testnet via Blocky402**
+  (`https://api.testnet.blocky402.com` as the facilitator endpoint), USDC as the
+  settlement asset. The runtime pays through an injectable payer adapter
+  (`X402PayerAdapter`) that signs from the agent's own Hedera account; the
+  adapter is the only place that holds settlement credentials, so the buyer,
+  pricer and hedger stay testable. The buyer parses the HTTP 402 challenge
+  (`accepts` / `paymentRequirements`), enforces a per-call budget cap from
+  `genome.spendingPolicy.maxInferenceCostPerQuoteUsdc` **before** paying, retries
+  with the `PAYMENT-SIGNATURE` header, and writes the settled amount, counterparty
+  `payTo` and transaction id to the HCS `PNL_LEDGER` as a `cost` entry with
+  category `inference` or `data`. Sellers whose `payTo` is on the builder address
+  list are refused outright.
+- **Third-party sellers:** Inference is bought from a third-party x402 inference
+  seller (`X402_INFERENCE_URL`, for example an Inference Shell deployment on
+  x402) and data from a third-party x402 data seller (`X402_DATA_URL`, for
+  example a CoinGecko-style x402 endpoint). When no x402 inference URL is
+  configured the buyer falls back to the **Gemini REST API**
+  (`GEMINI_API_KEY`) and books the cost from published per-1M-token rates under
+  category `inference`, so the cost line is never missing from the ledger.
+- **Alternatives considered:** (a) paying a builder-run endpoint — rejected, it
+  violates the "no builder-run seller" constraint and inflates the fleet's
+  apparent margin; (b) running our own inference — rejected, it inverts the
+  product (the agent must consume independent signal); (c) x402 on Ethereum
+  mainnet — rejected for Phase 5 because the fleet treasury, topics and accounts
+  live on Hedera and cross-chain settlement adds no value at this scale.
+- **Consequences / trust:** The payer adapter is trusted with the agent's funds,
+  so the budget cap is enforced in the buyer as well as the adapter and any
+  amount above the cap raises instead of paying. Facilitator and seller are
+  third parties: the amount written to `PNL_LEDGER` is the amount the payer
+  reports as settled, and it is the audit record the evolution engine scores.
+  Gemini fallback cost is an estimate from published token rates, not a settled
+  transfer, so its `txId` is the provider response id and its `chain` is
+  `offchain-gemini`; that keeps it distinguishable from real on-chain spend.
+- **Verification performed:** `agents/runtime/test/x402Buyer.test.ts` drives the
+  402 → pay → retry → ledger path with an injected fetcher and payer, and asserts
+  the budget refusal, the builder-seller refusal and the Gemini fallback cost
+  line. No live facilitator call has been made from this phase, so no settled
+  third-party payment is claimed here.
 
 ## ADR-004: Hedera oracle and order execution
 
-- **Status:** Proposed — research belongs to Phase 5.
-- **Question:** Which oracle feeds are live, and does SaucerSwap support native
-  limit orders or require conditional swaps managed by the runtime?
-- **Required evidence:** Official deployment/feed documentation and supported
-  methods, plus applicable guardrail and approval tests.
-- **Decision / alternatives / consequences / verification:** Not yet recorded.
+- **Date / status:** 2026-12-05 — Accepted.
+- **Area / SPEC sections:** SPEC §3.2 (oracle inputs), §4.4 (hedging, order
+  management, guardrails), §6 (fee hook consumes the signed quote).
+- **Context:** Quotes need a live reference price and a volatility signal, and
+  each agent must hedge inventory on **SaucerSwap V2** with limit-style orders
+  that can be placed, moved and cancelled, executing only when the guardrails
+  allow. SaucerSwap exposes AMM swaps, not a native resting limit order book.
+- **Decision:** Take oracle prices from **Pyth Hermes**
+  (`https://hermes.pyth.network/v2/updates/price/latest`) through the runtime's
+  `PythOracleFeed`, which rejects stale publishes (>60 s) and wide confidence
+  intervals (>1 % of price) so a stale oracle cannot produce a quote. Run the
+  order book in the runtime: `SaucerSwapV2Hedger` keeps conditional orders
+  (trigger price, trigger toxicity, size) and executes a triggered order as a
+  single `exactInputSingle` swap on the **SaucerSwap V2 SwapRouter** —
+  `0.0.1414040` on testnet, `0.0.3949434` on mainnet, addresses in
+  `docs/ADDRESSES.md`. Every place, move, cancel, trigger and execution is
+  written to the HCS `DECISIONS` topic; the realised hedge P&L and the gas cost
+  are written to `PNL_LEDGER` with categories `hedgePnL` and `gas`.
+- **Guardrail coupling:** A triggered swap is submitted to `GuardrailEngine`
+  first and only reaches the router when the evaluation returns `allowed` (or
+  `approved` after a human signature). A blocked order is recorded as blocked
+  and never reaches the router; an order above `humanApprovalThresholdUsdc`
+  stays in `pending_approval` until a valid EIP-191 signature from
+  `HUMAN_APPROVAL_SIGNER_ADDRESS` is presented, so the runtime — not the
+  dashboard — is the enforcement point.
+- **Alternatives considered:** (a) SaucerSwap native limit orders — rejected,
+  they do not exist on V2; (b) a Uniswap v4 position manager for hedging —
+  rejected, it expresses LP ranges rather than a conditional sell of inventory;
+  (c) Chainlink or Supra on Hedera — rejected for now because Pyth Hermes needs
+  no on-chain price-feed registry and is already reachable from the runtime,
+  while the alternative feeds must be verified as live on Hedera first.
+- **Consequences / trust:** The runtime is the order book, so an operator with
+  keystore access can place and cancel orders; the HCS decision log plus the
+  on-chain swap transaction ids are the audit trail. Swap execution carries
+  slippage risk between the trigger price and the fill, which is why the order
+  stores `amountOutMinimum` and why realised P&L, not the trigger price, is
+  what the epoch books score.
+- **Verification performed:** `agents/runtime/test/hedger.test.ts` covers place,
+  move, cancel, trigger execution (router call, `hedgePnL` and `gas` ledger
+  lines) and the blocked case; `agents/runtime/test/guardrails.test.ts` covers
+  the per-trade cap, the per-epoch cap and the human-approval queue with a real
+  EIP-191 signature check. Router calls are executed through an injected
+  executor in tests, so no live swap is claimed here.
 
 ## New ADR template
 
