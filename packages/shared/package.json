@@ -9,5 +9,9 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --config ../../vitest.config.ts --project shared"
+  },
+  "dependencies": {
+    "viem": "2.58.10",
+    "zod": "4.6.7"
   }
 }
