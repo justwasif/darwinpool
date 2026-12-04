@@ -1,0 +1,6 @@
+packages:
+  - 'packages/*'
+  - 'agents/*'
+  - 'services/*'
+  - 'apps/*'
+  - 'backtest'

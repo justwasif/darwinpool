@@ -12,3 +12,8 @@ contracts/cache/
 contracts/broadcast/*/31337/
 .DS_Store
 coverage/
+playwright-report/
+test-results/
+.turbo/
+.pnpm-store/
+*.tsbuildinfo
