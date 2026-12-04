@@ -8,6 +8,17 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/server.js",
     "test": "vitest run --config ../../vitest.config.ts --project x402-gateway --passWithNoTests"
+  },
+  "dependencies": {
+    "@darwinpool/genomes": "workspace:*",
+    "@darwinpool/hedera": "workspace:*",
+    "@darwinpool/runtime": "workspace:*",
+    "@darwinpool/shared": "workspace:*",
+    "@hono/node-server": "1.14.1",
+    "hono": "4.7.4",
+    "viem": "2.58.10",
+    "zod": "4.6.7"
   }
 }
