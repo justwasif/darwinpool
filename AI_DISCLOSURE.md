@@ -24,7 +24,10 @@ Update this table whenever a component changes; record verification in PROGRESS.
 | .gitignore, .env.example, .github/workflows/ci.yml | Mel AI implementation | Ignore rules, full-phase configuration inventory and CI scaffold |
 | AI_DISCLOSURE.md, docs/ADDRESSES.md, docs/DECISIONS.md | Mel AI drafting | Living disclosure, unfilled address inventory and ADR log |
 | scripts/generate-wallets.ts, scripts/lib/wallets.ts, scripts/test/generate-wallets.test.ts | Mel AI implementation; Antigravity review & execution | Phase 2 wallet generator + 30 Vitest tests verified |
-| Phases 3–9 | Pending | No deployed contracts, live agents or revenue claims |
+| contracts/src/{QuoteVerifier,FleetController,DarwinFeeHook}.sol, contracts/test/* | Mel AI implementation and tests | Phase 3A local real-PoolManager integration, fuzz and optional fork tests; see PROGRESS.md |
+| .gitmodules, contracts/foundry.lock, contracts/foundry.toml, contracts/lib/{v4-core,v4-periphery,openzeppelin-contracts} | Mel AI dependency selection; upstream third-party code unmodified | Pinned recursive submodules; official BaseHook and HookMiner |
+| docs/ADDRESSES.md, docs/DECISIONS.md | Mel AI research and drafting | Phase 3A official deployment evidence and accepted ADR-002; stale supplied ENS addresses corrected |
+| Remaining Phases 3B–9 | Pending | No deployed DarwinPool contracts, live agents or revenue claims |
 
 ## Verification boundaries
 

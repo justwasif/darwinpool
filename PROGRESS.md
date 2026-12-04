@@ -49,15 +49,26 @@
 - [x] Verified: `.env.local` git-ignored (`0600`), zero secrets in git diff, 32/32 Vitest tests passing
 
 ### Phase 3: Smart Contracts (SPEC §5.4, §6.1, §6.3)
-- [ ] Official ENSv2 & Uniswap v4 Sepolia/chain addresses researched and recorded in `docs/ADDRESSES.md` + chain choice in `docs/DECISIONS.md`
-- [ ] `QuoteVerifier.sol` — EIP-712 risk-quote struct & signature verification library
-- [ ] `FleetController.sol` — onchain fleet state: generations, alive/pruned status, ENS verification / mirror relayer support, signer registry
-- [ ] `DarwinFeeHook.sol` — built on official `v4-template` / `BaseHook`, `DYNAMIC_FEE_FLAG`, `beforeSwap` (verify quote, freshness, pool match, alive fleet agent via ENS/controller, clamp fee `[5 bps, 100 bps]`, default fee fallback), `afterSwap` (return-delta hook fee rebate credited to quoting agent, `claim()`), events (`QuoteApplied`, `QuoteRejected`, `RebateAccrued`, `RebateClaimed`), `HookMiner` address mining
+- [x] Official ENSv2 & Uniswap v4 Sepolia/chain addresses researched and recorded in `docs/ADDRESSES.md` + chain choice in `docs/DECISIONS.md`
+- [x] `QuoteVerifier.sol` — EIP-712 risk-quote struct & signature verification library
+- [x] `FleetController.sol` — onchain fleet state: generations, alive/pruned status, ENS verification / mirror relayer support, signer registry
+- [x] `DarwinFeeHook.sol` — official BaseHook, HookMiner-mined deployment, dynamic fees, rejected-quote default fallback, pruning/EAC revocation rejection, bounded output rebates and native/ERC-20 claims
 - [ ] `StrategyShareToken.sol` — ERC-20 share token per generation with pro-rata hook rebate claim mechanism
 - [ ] `SpeciationLauncher.sol` — deploys `StrategyShareToken`, integrates official Uniswap Continuous Clearing Auction (CCA), transfers clearing proceeds to child capital, seeds v4 pool with `DarwinFeeHook` at clearing price
 - [ ] Deploy & configure scripts under `contracts/script/`
-- [ ] Foundry tests: unit tests, fuzz tests (fee clamping & signatures), pruned-agent rejection path, Sepolia `PoolManager` fork test
-- [ ] Verified: `forge test --jobs 4` green
+- [x] Foundry tests: unit/fuzz, real local PoolManager, HookMiner, pruned/EAC rejection, native/ERC-20 claims; optional Sepolia fork test implemented
+- [x] Verified: `cd contracts && FOUNDRY_JOBS=4 forge test --jobs 4` — 24 passed, 0 failed, 1 skipped (RPC absent); `forge fmt --check src test` passed
+
+#### Phase 3A verification — 2026-12-05
+
+- Pinned official recursive dependencies; v4-core matches periphery's nested core revision.
+- All 32 root Vitest tests pass; recursive workspace build, typecheck and tests pass.
+- Sepolia fork deliberately skipped because `SEPOLIA_RPC_URL` was absent from the process environment; `.env.local` was never accessed in this run.
+- Official sources disagree with three supplied ENS addresses; corrected artifact addresses and exact source URLs recorded. ADR-002 accepts co-location but does not claim live ENS integration was exercised.
+- Rebate policy: tests configure 10 bps, owner may configure 0–100 bps; only positive unspecified output is charged, so exact-output swaps earn no rebate.
+- Manual source review covered signature/domain validation, authorization, failed ENS reads, swap attribution reset and bounded return-delta accounting. No independent audit or deployed ENS permission/record mutation was performed.
+- Push to `origin main` was blocked by the execution environment's main-branch publishing restriction; local logical commits retained. Live CI status is unverified.
+- Phase 3B contracts, CCA, deployment scripts and live deployments remain out of scope.
 
 ### Phase 4: Shared Packages (SPEC §2, §4, §5, §6)
 - [ ] `packages/shared` — shared types, EIP-712 quote schema, genome schema, HCS message schemas (`PNL_LEDGER`, `DECISIONS`, `REPUTATION`, `EVOLUTION`), constants, unit tests

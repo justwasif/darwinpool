@@ -9,18 +9,26 @@ Never put private keys or mnemonic phrases here.
 
 ## Ethereum Sepolia — chain ID 11155111
 
-ENSv2 / v4 co-location is provisional until the official deployment check.
+ENSv2 and Uniswap v4 both publish Sepolia deployments (checked 2026-12-05).
+The requested ENS documentation route currently renders Page Not Found; official
+ENS deployment artifacts are the fallback evidence. Three supplied ENS addresses
+have changed; do not configure contracts using the stale candidates below.
+Documentation/artifact verification is not a live RPC or explorer-code check.
 
 | Component | Address | Source URL | Verification / deployment notes |
 |---|---|---|---|
 | ENS registry | | | |
-| ENSv2 registry | | | |
+| ENSv2 ETHRegistry | `0x67b728a792e789a8978b30cf1b3b641f19354b43` | https://raw.githubusercontent.com/ensdomains/contracts-v2/main/contracts/deployments/sepolia/ETHRegistry.json | Official artifact; replaces supplied stale candidate |
+| ENSv2 ETHRegistrar | `0xa4449a0dd2b83007553d9b1d28b583a46a805a30` | https://raw.githubusercontent.com/ensdomains/contracts-v2/main/contracts/deployments/sepolia/ETHRegistrar.json | Official artifact |
+| ENSv2 BatchRegistrar | `0xfe2aab6df1cbff84534ce65d9e4a755ba02d6795` | https://raw.githubusercontent.com/ensdomains/contracts-v2/main/contracts/deployments/sepolia/BatchRegistrar.json | Official artifact |
+| ENSv2 UniversalResolver proxy | `0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe` | https://raw.githubusercontent.com/ensdomains/contracts-v2/main/contracts/deployments/sepolia/UpgradableUniversalResolverProxy.json | Matches supplied address; not a text resolver or fleet subregistry |
 | Fleet subregistry | | | |
 | ENS resolver / Enhanced Access Control | | | |
-| Uniswap v4 PoolManager | | | |
-| Uniswap v4 PositionManager | | | |
-| Uniswap Universal Router | | | |
-| Permit2 | | | |
+| Uniswap v4 PoolManager | `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543` | https://docs.uniswap.org/contracts/v4/deployments#sepolia-11155111 | Official Sepolia table |
+| Uniswap v4 PositionManager | `0x429ba70129df741B2Ca2a85BC3A2a3328e5c09b4` | https://docs.uniswap.org/contracts/v4/deployments#sepolia-11155111 | Official Sepolia table |
+| Uniswap v4 StateView | `0xe1dd9c3fa50edb962e442f60dfbc432e24537e4c` | https://docs.uniswap.org/contracts/v4/deployments#sepolia-11155111 | Official Sepolia table |
+| Uniswap Universal Router | `0x3a9d48ab9751398bbfa63ad67599bb04e4bdf98b` | https://docs.uniswap.org/contracts/v4/deployments#sepolia-11155111 | Original router; newer versions listed separately |
+| Permit2 | `0x000000000022D473030F116dDEE9F6B43aC78BA3` | https://docs.uniswap.org/contracts/v4/deployments#sepolia-11155111 | Official Sepolia table |
 | CCA factory / reference deployment | | | |
 | USDC | | | |
 | WETH | | | |
