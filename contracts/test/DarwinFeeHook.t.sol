@@ -187,7 +187,9 @@ contract DarwinFeeHookTest is Test {
     function testFuzzExpiry(uint64 expiry) public {
         Q.RiskQuote memory q = quote(4500);
         q.validUntil = expiry;
+        // forge-lint: disable-next-line(block-timestamp)
         assertSwapFee(encode(q), expiry < block.timestamp ? 3000 : 4500);
+        // forge-lint: disable-next-line(block-timestamp)
         assertEq(hook.claimableRebates(address(this), key.currency1) > 0, expiry >= block.timestamp);
     }
 

@@ -97,6 +97,8 @@ contract DarwinFeeHook is BaseHook, Ownable, ReentrancyGuard {
             address signer = QuoteVerifier.recoverSigner(quote, signature, block.chainid, address(this));
             if (signer == address(0)) {
                 emit QuoteRejected(signer, RejectionReason.InvalidSignature);
+                // Quote validity deliberately uses the chain timestamp.
+                // forge-lint: disable-next-line(block-timestamp)
             } else if (block.timestamp > quote.validUntil) {
                 emit QuoteRejected(signer, RejectionReason.Expired);
             } else if (quote.poolId != PoolId.unwrap(key.toId())) {
@@ -134,6 +136,8 @@ contract DarwinFeeHook is BaseHook, Ownable, ReentrancyGuard {
         int128 unspecifiedDelta = currency0Unspecified ? delta.amount0() : delta.amount1();
         // Only exact-input swaps have an unspecified output. Exact-output input is never surcharged.
         if (unspecifiedDelta <= 0) return (IHooks.afterSwap.selector, 0);
+        // The positive int128 delta fits uint128, and then uint256.
+        // forge-lint: disable-next-line(unsafe-typecast)
         uint256 amount = uint256(uint128(unspecifiedDelta)) * rebateBps / 10_000;
         if (amount == 0) return (IHooks.afterSwap.selector, 0);
         Currency currency = currency0Unspecified ? key.currency0 : key.currency1;
@@ -141,6 +145,8 @@ contract DarwinFeeHook is BaseHook, Ownable, ReentrancyGuard {
         claimableRebates[recipient][currency] += amount;
         poolManager.take(currency, address(this), amount);
         emit RebateAccrued(node, recipient, currency, amount);
+        // Rebate is capped at 1% of a positive int128 output.
+        // forge-lint: disable-next-line(unsafe-typecast)
         return (IHooks.afterSwap.selector, int128(uint128(amount)));
     }
 
