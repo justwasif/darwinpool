@@ -29,7 +29,7 @@ Documentation/artifact verification is not a live RPC or explorer-code check.
 | Uniswap v4 StateView | `0xe1dd9c3fa50edb962e442f60dfbc432e24537e4c` | https://docs.uniswap.org/contracts/v4/deployments#sepolia-11155111 | Official Sepolia table |
 | Uniswap Universal Router | `0x3a9d48ab9751398bbfa63ad67599bb04e4bdf98b` | https://docs.uniswap.org/contracts/v4/deployments#sepolia-11155111 | Original router; newer versions listed separately |
 | Permit2 | `0x000000000022D473030F116dDEE9F6B43aC78BA3` | https://docs.uniswap.org/contracts/v4/deployments#sepolia-11155111 | Official Sepolia table |
-| CCA factory / reference deployment | | | |
+| CCA factory / reference deployment | | https://github.com/Uniswap/continuous-clearing-auction/tree/a0aabaa45d8677a4944fc04d5dea2c4b499b3d3a | Phase 3B pins official v1.1.0; deploy with DeployCCAFactory.s.sol if needed. No live deployment verified in this run; address intentionally blank. |
 | USDC | | | |
 | WETH | | | |
 | DarwinFeeHook | | | |

@@ -14,6 +14,21 @@ silently changing its rationale.
 | ADR-002 | 2026-12-05 | Chain / ENS / Uniswap | Sepolia co-location; refresh ENS deployment artifacts | Accepted |
 | ADR-003 | | Hedera / payments | Verify Blocky402 and paid third-party providers | Proposed |
 | ADR-004 | | Hedera / DeFi | Verify SaucerSwap order support and oracle feed | Proposed |
+| ADR-005 | 2026-12-05 | CCA / shares | Pin CCA v1.1.0 and seed immutable full-range liquidity | Accepted |
+
+## ADR-005: Phase 3B CCA and shareholder accounting
+
+- **Pin:** Official Uniswap CCA v1.1.0, `a0aabaa45d8677a4944fc04d5dea2c4b499b3d3a`.
+  Source: https://github.com/Uniswap/continuous-clearing-auction/tree/a0aabaa45d8677a4944fc04d5dea2c4b499b3d3a
+  This release implements `IDistributionStrategy.initializeDistribution`, unlike current upstream's renamed `create` API. No upstream Solidity changes are made.
+- **Compiler:** CCA and v4-core both require exactly 0.8.26. Retain pinned solc 0.8.26 / Cancun / via-IR. CCA's Solady and blocknumberish are recursively pinned; its unscoped v4-periphery import resolves to its own pin. DarwinPool keeps its Phase 3A scoped v4-periphery pin for BaseHook and HookMiner.
+- **Lifecycle:** Validate recipients are the launcher, create the auction, push auction shares, call `onTokensReceived`. Finalization checkpoints the end, requires graduation, measures actual swept currency, and separately sweeps unsold shares. ERC-20 bids use canonical Permit2: bidders approve the token to Permit2 and Permit2 allowance to the auction. Integration tests use upstream's real precompiled Permit2 deployment helper, not a mock.
+- **Economics:** Fixed supply is auctionSupply + lpSeedSupply. Capital split is configurable below 10000 bps; both LP budgets must produce nonzero liquidity. Only reserved lpSeedSupply is seeded; unsold tokens and unused seed dust go to capitalRecipient. Full-range v4 positions are held permanently by the launcher; there is deliberately no operator withdrawal path in this phase. Donations and concurrent auctions are excluded from per-auction budget accounting.
+- **Price:** CCA expresses raw currency units per raw share unit in Q96. Invert for currency-token ordering, then derive sqrtPriceX96 with integer arithmetic; do not apply human-decimal scaling a second time. Tick spacing is operator-selected and validated against v4 limits.
+- **Rewards:** Distribution snapshots are at `syncRebates`, not at swap time. Transfers preserve all already-synced entitlements and fractional per-account carry; transfers before sync change who participates in that upcoming snapshot. Unclaimed CCA tokens and LP-held tokens participate as ordinary holders; rewards attributed to those contract addresses are not forwarded automatically. Index rounding dust stays in the token. Fixed supply is capped at 1e36; rebasing/fee-on-transfer currencies are unsupported. Transfers settle every previously funded reward currency, so cost grows with distinct rebate currencies; operators must constrain pool currencies operationally.
+- **Trust:** EvolutionEngine owner/operators choose launch configuration. The launcher must separately be authorized on FleetController. Finalization is atomic and repeat calls revert; failed/non-graduating auctions remain refundable through CCA, but reserved launch shares have no recovery workflow in this phase. This is not a security audit.
+- **Deployment boundary:** Scripts compile and are intended for explicit broadcast using unlocked/keystore signers, with public configuration supplied in process environment. They do not load any environment file. No live deployment, funding, ENS mutation or transaction broadcast is claimed.
+
 
 ## ADR-001: Phase 1 reproducible scaffold
 

@@ -6,7 +6,7 @@
 ## Resource & Credit Budget
 
 - **Mel credit budget (DarwinPool only):** `2,000` credits max
-- **Credits spent so far:** `~300.3 / 2,000` (Phase 1: `79.3`; Phase 2: `<= 70`; Phase 3A: `151`)
+- **Credits spent so far:** `~436.3 / 2,000` (Phase 1: `79.3`; Phase 2: `<= 70`; Phase 3A: `151`; Phase 3B: `136`)
 - **Active DarwinPool background PIDs:** none
 - **Assigned DarwinPool ports:**
   - Web app: `3410`
@@ -22,8 +22,8 @@
 |---|---|---:|---:|---|
 | 1 | Monorepo scaffold, `.gitignore`, `.env.example`, CI | 79.3 | 79.3 | Done & verified |
 | 2 | Wallet & account generation script + `MORNING_TODO.md` | <=70 | ~149.3 | Done & verified (30 tests green) |
-| 3 | Contracts (`DarwinFeeHook`, `QuoteVerifier`, `FleetController`, `StrategyShareToken`, `SpeciationLauncher`) + tests | 151 | ~300.3 | 3A done & verified (25/25 Foundry + live Sepolia fork green & pushed); 3B starting |
-| 4 | Shared packages (`shared`, `hedera`, `ens`, `uniswap`) | 0 | 0 | Pending |
+| 3 | Contracts (`DarwinFeeHook`, `QuoteVerifier`, `FleetController`, `StrategyShareToken`, `SpeciationLauncher`) + tests | 287 | ~436.3 | Done & verified (3A: 151, 3B: 136; 40/40 Foundry + Sepolia fork green) |
+| 4 | Shared packages (`shared`, `hedera`, `ens`, `uniswap`) | 0 | ~436.3 | Starting |
 | 5 | Agent runtime + 3 genomes + x402 gateway + HCS + SaucerSwap hedging | 0 | 0 | Pending |
 | 6 | EvolutionEngine (prune + speciate + CCA launch) | 0 | 0 | Pending |
 | 7 | Indexer + Next.js web app (all §8 pages) + Playwright | 0 | 0 | Pending |
@@ -53,11 +53,10 @@
 - [x] `QuoteVerifier.sol` — EIP-712 risk-quote struct & signature verification library
 - [x] `FleetController.sol` — onchain fleet state: generations, alive/pruned status, ENS verification / mirror relayer support, signer registry
 - [x] `DarwinFeeHook.sol` — official BaseHook, HookMiner-mined deployment, dynamic fees, rejected-quote default fallback, pruning/EAC revocation rejection, bounded output rebates and native/ERC-20 claims
-- [ ] `StrategyShareToken.sol` — ERC-20 share token per generation with pro-rata hook rebate claim mechanism
-- [ ] `SpeciationLauncher.sol` — deploys `StrategyShareToken`, integrates official Uniswap Continuous Clearing Auction (CCA), transfers clearing proceeds to child capital, seeds v4 pool with `DarwinFeeHook` at clearing price
-- [ ] Deploy & configure scripts under `contracts/script/`
-- [x] Foundry tests: unit/fuzz, real local PoolManager, HookMiner, pruned/EAC rejection, native/ERC-20 claims; optional Sepolia fork test implemented
-- [x] Verified: `cd contracts && FOUNDRY_JOBS=4 forge test --jobs 4` — 24 passed, 0 failed, 1 skipped (RPC absent); `forge fmt --check src test` passed
+- [x] `StrategyShareToken.sol` — ERC-20 share token per generation with pro-rata hook rebate claim mechanism (`1e27` accumulator, fractional carry, native & ERC-20, 256-run fuzz conservation)
+- [x] `SpeciationLauncher.sol` — deploys `StrategyShareToken`, integrates official Uniswap `continuous-clearing-auction` `v1.1.0`, routes clearing proceeds to child capital, seeds v4 pool with `DarwinFeeHook` at clearing price
+- [x] Deploy & configure scripts under `contracts/script/` (`DeployCCAFactory.s.sol`, `DeployDarwinPool.s.sol`, `ConfigureFleet.s.sol`)
+- [x] Foundry tests: 39 unit/integration/fuzz tests + 1 live Sepolia fork test (40/40 green); `forge fmt --check src test script` clean
 
 #### Phase 3A verification — 2026-12-05
 
