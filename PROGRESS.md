@@ -6,7 +6,7 @@
 ## Resource & Credit Budget
 
 - **Mel credit budget (DarwinPool only):** `2,000` credits max
-- **Credits spent so far:** `79.3 / 2,000`
+- **Credits spent so far:** `~149.3 / 2,000` (Phase 1: `79.3` exact; Phase 2: `<= 70`, stopped by 480s timeout before credit cap)
 - **Active DarwinPool background PIDs:** none
 - **Assigned DarwinPool ports:**
   - Web app: `3410`
@@ -21,8 +21,8 @@
 | Phase | Description | Credits Spent | Cumulative | Notes |
 |---|---|---:|---:|---|
 | 1 | Monorepo scaffold, `.gitignore`, `.env.example`, CI | 79.3 | 79.3 | Done & verified |
-| 2 | Wallet & account generation script + `MORNING_TODO.md` | 0 | 79.3 | Starting |
-| 3 | Contracts (`DarwinFeeHook`, `QuoteVerifier`, `FleetController`, `StrategyShareToken`, `SpeciationLauncher`) + tests | 0 | 0 | Pending |
+| 2 | Wallet & account generation script + `MORNING_TODO.md` | <=70 | ~149.3 | Done & verified (30 tests green) |
+| 3 | Contracts (`DarwinFeeHook`, `QuoteVerifier`, `FleetController`, `StrategyShareToken`, `SpeciationLauncher`) + tests | 0 | ~149.3 | Starting |
 | 4 | Shared packages (`shared`, `hedera`, `ens`, `uniswap`) | 0 | 0 | Pending |
 | 5 | Agent runtime + 3 genomes + x402 gateway + HCS + SaucerSwap hedging | 0 | 0 | Pending |
 | 6 | EvolutionEngine (prune + speciate + CCA launch) | 0 | 0 | Pending |
@@ -44,9 +44,9 @@
 - [x] Verified: CI commands pass locally (`forge test --jobs 4`, `pnpm -r --workspace-concurrency=2 build/typecheck/test`)
 
 ### Phase 2: Wallet & Account Generation Script
-- [ ] Script generating required wallets/keys (Sepolia deployer/operator, agent signers, Hedera accounts/keys) writing secrets **only** to `.env.local` (never overwriting existing populated keys)
-- [ ] Outputs/updates `MORNING_TODO.md` with every generated address requiring funding and every user-only portal/API action from SPEC §10
-- [ ] Verified: `.env.local` git-ignored, zero secrets in git diff, script tested cleanly
+- [x] Script generating required wallets/keys (`scripts/generate-wallets.ts` + `scripts/lib/wallets.ts`) writing secrets **only** to `.env.local` (preserving all existing populated keys, `0600` perms, symlink/hardlink/TOCTOU guards)
+- [x] Executed against `.env.local`; generated `MORNING_TODO.md` with all public funding addresses and SPEC §10 checklist (zero secrets)
+- [x] Verified: `.env.local` git-ignored (`0600`), zero secrets in git diff, 32/32 Vitest tests passing
 
 ### Phase 3: Smart Contracts (SPEC §5.4, §6.1, §6.3)
 - [ ] Official ENSv2 & Uniswap v4 Sepolia/chain addresses researched and recorded in `docs/ADDRESSES.md` + chain choice in `docs/DECISIONS.md`

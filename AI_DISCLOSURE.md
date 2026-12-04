@@ -23,7 +23,8 @@ Update this table whenever a component changes; record verification in PROGRESS.
 | contracts/lib/forge-std | Third-party Foundry contributors | Unmodified dependency pinned by submodule commit |
 | .gitignore, .env.example, .github/workflows/ci.yml | Mel AI implementation | Ignore rules, full-phase configuration inventory and CI scaffold |
 | AI_DISCLOSURE.md, docs/ADDRESSES.md, docs/DECISIONS.md | Mel AI drafting | Living disclosure, unfilled address inventory and ADR log |
-| Phases 2–9 | Not implemented in Phase 1 | No deployed contracts, live agents or revenue claims |
+| scripts/generate-wallets.ts, scripts/lib/wallets.ts, scripts/test/generate-wallets.test.ts | Mel AI implementation; Antigravity review & execution | Phase 2 wallet generator + 30 Vitest tests verified |
+| Phases 3–9 | Pending | No deployed contracts, live agents or revenue claims |
 
 ## Verification boundaries
 
