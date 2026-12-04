@@ -6,7 +6,7 @@
 ## Resource & Credit Budget
 
 - **Mel credit budget (DarwinPool only):** `2,000` credits max
-- **Credits spent so far:** `0 / 2,000`
+- **Credits spent so far:** `79.3 / 2,000`
 - **Active DarwinPool background PIDs:** none
 - **Assigned DarwinPool ports:**
   - Web app: `3410`
@@ -20,8 +20,8 @@
 
 | Phase | Description | Credits Spent | Cumulative | Notes |
 |---|---|---:|---:|---|
-| 1 | Monorepo scaffold, `.gitignore`, `.env.example`, CI | 0 | 0 | Starting |
-| 2 | Wallet & account generation script + `MORNING_TODO.md` | 0 | 0 | Pending |
+| 1 | Monorepo scaffold, `.gitignore`, `.env.example`, CI | 79.3 | 79.3 | Done & verified |
+| 2 | Wallet & account generation script + `MORNING_TODO.md` | 0 | 79.3 | Starting |
 | 3 | Contracts (`DarwinFeeHook`, `QuoteVerifier`, `FleetController`, `StrategyShareToken`, `SpeciationLauncher`) + tests | 0 | 0 | Pending |
 | 4 | Shared packages (`shared`, `hedera`, `ens`, `uniswap`) | 0 | 0 | Pending |
 | 5 | Agent runtime + 3 genomes + x402 gateway + HCS + SaucerSwap hedging | 0 | 0 | Pending |
@@ -35,13 +35,13 @@
 ## Phase Checklist
 
 ### Phase 1: Monorepo Scaffold & CI
-- [ ] `pnpm-workspace.yaml`, root `package.json`, `tsconfig.base.json`, workspace directory layout matching SPEC §2
-- [ ] `.gitignore` verified (`.env`, `.env.local`, `*.key`, `keys/`, build artifacts ignored)
-- [ ] `.env.example` documenting all required environment variables (no secret values)
-- [ ] `contracts/` Foundry workspace initialized (`foundry.toml` with pinned compiler/settings)
-- [ ] `.github/workflows/ci.yml` running Foundry (`forge test`) and workspace `vitest` / typecheck
-- [ ] Initial `AI_DISCLOSURE.md`, `docs/ADDRESSES.md`, `docs/DECISIONS.md` scaffolds committed
-- [ ] Verified: CI commands pass locally (`forge test --jobs 4`, `pnpm -r --workspace-concurrency=2 test`)
+- [x] `pnpm-workspace.yaml`, root `package.json`, `tsconfig.base.json`, workspace directory layout matching SPEC §2
+- [x] `.gitignore` verified (`.env`, `.env.local`, `*.key`, `keys/`, build artifacts ignored)
+- [x] `.env.example` documenting all required environment variables (no secret values)
+- [x] `contracts/` Foundry workspace initialized (`foundry.toml` with pinned compiler/settings)
+- [x] `.github/workflows/ci.yml` running Foundry (`forge test`) and workspace `vitest` / typecheck
+- [x] Initial `AI_DISCLOSURE.md`, `docs/ADDRESSES.md`, `docs/DECISIONS.md` scaffolds committed
+- [x] Verified: CI commands pass locally (`forge test --jobs 4`, `pnpm -r --workspace-concurrency=2 build/typecheck/test`)
 
 ### Phase 2: Wallet & Account Generation Script
 - [ ] Script generating required wallets/keys (Sepolia deployer/operator, agent signers, Hedera accounts/keys) writing secrets **only** to `.env.local` (never overwriting existing populated keys)

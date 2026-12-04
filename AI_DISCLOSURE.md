@@ -1,0 +1,33 @@
+# AI disclosure
+
+DarwinPool is built with AI assistance for ETHGlobal Agentic Markets 2026.
+The idea, specification and prompts were written with AI. Code is built by
+**Mel AI**, under the project's **Antigravity AI** orchestration and verification
+workflow. This is a living disclosure, not a claim that future integrations or
+deployments have been completed or independently audited.
+
+For Phase 1, Mel implemented the scaffold and ran the local checks, and Antigravity independently reviewed the diff and verified workspace builds, typecheck, Vitest, and Foundry tests. Human maintainers remain responsible for submission, operational approvals and all funds.
+
+## Live component table
+
+Update this table whenever a component changes; record verification in PROGRESS.md.
+
+| Component / files | AI assistance | Current state / verification |
+|---|---|---|
+| IDEA.md, SPEC.md, PROMPT.md | AI-assisted planning, provided by project | Source planning documents retained unchanged |
+| PROGRESS.md | AI-assisted progress tracking | Phase 1 checks recorded after execution |
+| Root workspace, TypeScript and Vitest configuration, pnpm-lock.yaml | Mel AI implementation | Phase 1 scaffold; see PROGRESS.md for local results |
+| packages/*, agents/*, services/*, apps/web, backtest | Mel AI implementation | Empty valid module entrypoints only; no product logic yet |
+| packages/shared/test | Mel AI test authoring | Tests module import and package entrypoint metadata |
+| contracts/foundry.toml, contracts/test/Sanity.t.sol | Mel AI implementation | Foundry and forge-std sanity checks, not product contracts |
+| contracts/lib/forge-std | Third-party Foundry contributors | Unmodified dependency pinned by submodule commit |
+| .gitignore, .env.example, .github/workflows/ci.yml | Mel AI implementation | Ignore rules, full-phase configuration inventory and CI scaffold |
+| AI_DISCLOSURE.md, docs/ADDRESSES.md, docs/DECISIONS.md | Mel AI drafting | Living disclosure, unfilled address inventory and ADR log |
+| Phases 2–9 | Not implemented in Phase 1 | No deployed contracts, live agents or revenue claims |
+
+## Verification boundaries
+
+Local command results are not proof of a successful GitHub Actions run. No
+security audit, sponsor deployment confirmation, economic performance or
+mainnet operation is implied by this scaffold. No secrets are included in the
+configuration template or this disclosure.
