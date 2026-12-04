@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  NODE_OPTIONS: --max-old-space-size=1536
+  FOUNDRY_JOBS: '4'
+
+jobs:
+  foundry:
+    name: Foundry build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.7.1
+      - run: forge build
+        working-directory: contracts
+      - run: forge test --jobs 4
+        working-directory: contracts
+
+  typescript:
+    name: Workspace build, typecheck and Vitest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r --workspace-concurrency=2 build
+      - run: pnpm -r --workspace-concurrency=2 typecheck
+      - run: pnpm -r --workspace-concurrency=2 test
