@@ -9,5 +9,13 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --config ../../vitest.config.ts --project runtime --passWithNoTests"
+  },
+  "dependencies": {
+    "@darwinpool/hedera": "workspace:*",
+    "@darwinpool/shared": "workspace:*",
+    "@darwinpool/uniswap": "workspace:*",
+    "@hashgraph/sdk": "2.80.0",
+    "viem": "2.58.10",
+    "zod": "4.6.7"
   }
 }

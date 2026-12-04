@@ -29,9 +29,32 @@ importers:
 
   agents/evolution: {}
 
-  agents/genomes: {}
+  agents/genomes:
+    dependencies:
+      '@darwinpool/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
 
-  agents/runtime: {}
+  agents/runtime:
+    dependencies:
+      '@darwinpool/hedera':
+        specifier: workspace:*
+        version: link:../../packages/hedera
+      '@darwinpool/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      '@darwinpool/uniswap':
+        specifier: workspace:*
+        version: link:../../packages/uniswap
+      '@hashgraph/sdk':
+        specifier: 2.80.0
+        version: 2.80.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))
+      viem:
+        specifier: 2.58.10
+        version: 2.58.10(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@4.6.7)
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   apps/web: {}
 
@@ -485,15 +508,6 @@ packages:
       expo-crypto:
         optional: true
 
-  '@hashgraph/cryptography@1.17.0':
-    resolution: {integrity: sha512-AFJncwcZxpeNUoaAbNjkXxUESO+WB8Wdi3IODD1iE6e7kFjk/T1rmFDTtoJRcE50Y3/h24y7GfMOkxiDlhRpxg==}
-    engines: {node: '>=12.0.0'}
-    peerDependencies:
-      expo-crypto: '*'
-    peerDependenciesMeta:
-      expo-crypto:
-        optional: true
-
   '@hashgraph/hedera-wallet-connect@2.0.4-canary.3ca04e9.0':
     resolution: {integrity: sha512-pXKP1T2s22kDVq4G+b8N92l+fSIKlR8q+IBs+MiiFn8ofAvXMaZBX/Y9mH7wZIKeBa9llMHnWin5p4YCe9ZC/Q==}
     peerDependencies:
@@ -549,12 +563,6 @@ packages:
     engines: {node: '>=18.0.0'}
     peerDependencies:
       bn.js: 5.2.1
-
-  '@hashgraph/sdk@2.81.0':
-    resolution: {integrity: sha512-AaNcQsdi1pLJcxkt9vQyah54+e9aZZla12LIOjMIYdf2v8UvIv37J7TMApfDapXAUwYI7lTV06tv3Z8V5abrCg==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      bn.js: 5.2.3
 
   '@hashgraphonline/hashinal-wc@2.0.64':
     resolution: {integrity: sha512-3mwAEW5Fhg6II9i0a6x6MGMk70K3uo3V1ha0Jr7J/prsV6p+yZbvcgtr01ZyITqv5Hg1WKYUwaRO3MVOiaYPWA==}
@@ -2568,9 +2576,6 @@ packages:
   bn.js@5.2.1:
     resolution: {integrity: sha512-eXRvHzWyYPBuB4NBy0cmYQjGitUrtqwbvlzP3G6VFnNRbsZQIxQ10PbKKHt8gZ/HW/D/747aDl+QkDqg3KQLMQ==}
 
-  bn.js@5.2.3:
-    resolution: {integrity: sha512-EAcmnPkxpntVL+DS7bO1zhcZNvCkxqtkd0ZY53h06GNQ3DEkkGZ/gKgmDv6DdZQGj9BgfSPKtJJ7Dp1GPP8f7w==}
-
   bn.js@5.2.5:
     resolution: {integrity: sha512-Vq886eXykuP5E6HcKSSStP3bJgrE6In5WKxVUvJ8XGpWWYs2xZHWqUwzCtGgEtBcxyd57KBFDPFoUfNzdaHCNg==}
 
@@ -4084,10 +4089,6 @@ packages:
     resolution: {integrity: sha512-dYDWdjSl5RNb7SgPxGQcRU+GtvP7s2fpkrY0r432PcOIaZ0/rBcxEZnQN67iJhFuQiVw754JDoPruPCNdGsbjg==}
     engines: {node: '>=12.0.0'}
 
-  protobufjs@8.0.0:
-    resolution: {integrity: sha512-jx6+sE9h/UryaCZhsJWbJtTEy47yXoGNYI4z8ZaRncM0zBKeRqjO2JEcOUYwrYGb1WLhXM1FfMzW3annvFv0rw==}
-    engines: {node: '>=12.0.0'}
-
   protobufjs@8.6.6:
     resolution: {integrity: sha512-RkLIhE+Tdc2Kpq1F4Uw6OnpAXPca7B+GSDov/GqGCqNBpVyDskQ9yReZfgM+C7xw9AAix873iQZXbBWXj6NzYQ==}
     engines: {node: '>=12.0.0'}
@@ -4165,11 +4166,6 @@ packages:
     resolution: {integrity: sha512-4BTbDbRmS7iPdhYLRcz3PGFIpFJBwNZg9g42iwa2P6FOv9vZj/xJc678RZXnLNZzd0qd7Q3CCF6Yd+CU2eoXKQ==}
     peerDependencies:
       react-native: '>=0.56'
-
-  react-native-get-random-values@2.0.0:
-    resolution: {integrity: sha512-wx7/aPqsUIiWsG35D+MsUJd8ij96e3JKddklSdrdZUrheTx89gPtz3Q2yl9knBArj5u26Cl23T88ai+Q0vypdQ==}
-    peerDependencies:
-      react-native: '>=0.81'
 
   react-native@0.88.1:
     resolution: {integrity: sha512-wajWcLZ93GCN7k4Uwh4CS4L2Ah8ohcvkOXnvIYmh4Yvuqho5j3APZ9qozK+nQrHWSgauq4h8D3HN5DKK84SrHA==}
@@ -5573,20 +5569,20 @@ snapshots:
       - react-native
       - supports-color
 
-  '@hashgraph/cryptography@1.17.0(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))':
+  '@hashgraph/cryptography@1.16.0-beta.3(react-native@0.88.1(@babel/core@7.29.17)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))':
     dependencies:
       '@noble/curves': 1.8.1
       ansi-regex: 6.2.2
       ansi-styles: 6.2.3
       asn1js: 3.0.6
       bignumber.js: 9.1.1
-      bn.js: 5.2.3
+      bn.js: 5.2.1
       buffer: 6.0.3
       crypto-js: 4.2.0
       debug: 4.4.1
       forge-light: 1.1.4
       js-base64: 3.7.7
-      react-native-get-random-values: 2.0.0(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))
+      react-native-get-random-values: 1.11.0(react-native@0.88.1(@babel/core@7.29.17)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))
       spark-md5: 3.0.2
       strip-ansi: 7.1.2
       tweetnacl: 1.0.3
@@ -5595,9 +5591,9 @@ snapshots:
       - react-native
       - supports-color
 
-  '@hashgraph/hedera-wallet-connect@2.0.4-canary.3ca04e9.0(@hashgraph/sdk@2.81.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10)))(@reown/appkit@1.8.17(@types/react@19.3.3)(bufferutil@4.2.0)(debug@4.4.3)(react@18.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@18.3.1))(utf-8-validate@5.0.10)(zod@3.25.76))(@reown/walletkit@1.7.0(bufferutil@4.2.0)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76))(@walletconnect/modal@2.7.0(@types/react@19.3.3)(react@18.3.1))(ethers@6.17.0(bufferutil@4.2.0)(utf-8-validate@5.0.10))':
+  '@hashgraph/hedera-wallet-connect@2.0.4-canary.3ca04e9.0(@hashgraph/sdk@2.80.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10)))(@reown/appkit@1.8.17(@types/react@19.3.3)(bufferutil@4.2.0)(debug@4.4.3)(react@18.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@18.3.1))(utf-8-validate@5.0.10)(zod@3.25.76))(@reown/walletkit@1.7.0(bufferutil@4.2.0)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76))(@walletconnect/modal@2.7.0(@types/react@19.3.3)(react@18.3.1))(ethers@6.17.0(bufferutil@4.2.0)(utf-8-validate@5.0.10))':
     dependencies:
-      '@hashgraph/sdk': 2.81.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))
+      '@hashgraph/sdk': 2.80.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))
       '@reown/appkit': 1.8.17(@types/react@19.3.3)(bufferutil@4.2.0)(debug@4.4.3)(react@18.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@18.3.1))(utf-8-validate@5.0.10)(zod@3.25.76)
       '@reown/walletkit': 1.7.0(bufferutil@4.2.0)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76)
       '@walletconnect/modal': 2.7.0(@types/react@19.3.3)(react@18.3.1)
@@ -5640,15 +5636,6 @@ snapshots:
       protobufjs: 7.5.4
       strip-ansi: 7.1.2
 
-  '@hashgraph/proto@2.26.0-beta.3(ansi-regex@6.2.2)(ansi-styles@6.2.3)(debug@4.4.1)(protobufjs@8.0.0)(strip-ansi@7.1.2)':
-    dependencies:
-      ansi-regex: 6.2.2
-      ansi-styles: 6.2.3
-      debug: 4.4.1
-      long: 5.3.1
-      protobufjs: 8.0.0
-      strip-ansi: 7.1.2
-
   '@hashgraph/sdk@2.80.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))':
     dependencies:
       '@ethersproject/abi': 5.8.0
@@ -5677,15 +5664,15 @@ snapshots:
       - react-native
       - supports-color
 
-  '@hashgraph/sdk@2.81.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))':
+  '@hashgraph/sdk@2.80.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))':
     dependencies:
       '@ethersproject/abi': 5.8.0
       '@ethersproject/bignumber': 5.8.0
       '@ethersproject/bytes': 5.8.0
       '@ethersproject/rlp': 5.8.0
       '@grpc/grpc-js': 1.12.6
-      '@hiero-ledger/cryptography': '@hashgraph/cryptography@1.17.0(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))'
-      '@hiero-ledger/proto': '@hashgraph/proto@2.26.0-beta.3(ansi-regex@6.2.2)(ansi-styles@6.2.3)(debug@4.4.1)(protobufjs@8.0.0)(strip-ansi@7.1.2)'
+      '@hiero-ledger/cryptography': '@hashgraph/cryptography@1.16.0-beta.3(react-native@0.88.1(@babel/core@7.29.17)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))'
+      '@hiero-ledger/proto': '@hashgraph/proto@2.26.0-beta.3(ansi-regex@6.2.2)(ansi-styles@6.2.3)(debug@4.4.1)(protobufjs@7.5.4)(strip-ansi@7.1.2)'
       ansi-regex: 6.2.2
       ansi-styles: 6.2.3
       bignumber.js: 9.1.1
@@ -5696,7 +5683,7 @@ snapshots:
       long: 5.3.1
       pino: 10.1.0
       pino-pretty: 13.0.0
-      protobufjs: 8.0.0
+      protobufjs: 7.5.4
       rfc4648: 1.5.3
       strip-ansi: 7.1.2
       utf8: 3.0.0
@@ -5709,7 +5696,7 @@ snapshots:
   : dependencies:
       '@hashgraph/hedera-wallet-connect': 2.0.6(@hiero-ledger/sdk@2.79.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10)))(@reown/appkit-controllers@1.8.17(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76))(@reown/appkit@1.8.17(@types/react@19.3.3)(bufferutil@4.2.0)(debug@4.4.3)(react@18.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@18.3.1))(utf-8-validate@5.0.10)(zod@3.25.76))(@reown/walletkit@1.7.0(bufferutil@4.2.0)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76))(@walletconnect/modal@2.7.0(@types/react@19.3.3)(react@18.3.1))(ethers@6.17.0(bufferutil@4.2.0)(utf-8-validate@5.0.10))
       '@hashgraph/proto': 2.25.0(ansi-regex@6.2.2)(ansi-styles@6.2.3)(debug@4.4.3)(protobufjs@8.6.6)(strip-ansi@7.1.2)
-      '@hashgraph/sdk': 2.81.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))
+      '@hashgraph/sdk': 2.80.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))
       '@reown/appkit': 1.8.17(@types/react@19.3.3)(bufferutil@4.2.0)(debug@4.4.3)(react@18.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@18.3.1))(utf-8-validate@5.0.10)(zod@3.25.76)
       fetch-retry: 6.0.0
       long: 5.3.2
@@ -5767,9 +5754,9 @@ snapshots:
     dependencies:
       '@hashgraph/hedera-wallet-connect': 2.1.3(@hiero-ledger/proto@2.32.1)(@hiero-ledger/sdk@2.79.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10)))(@reown/appkit-controllers@1.8.17(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76))(@reown/appkit@1.8.17(@types/react@19.3.3)(bufferutil@4.2.0)(debug@4.4.3)(react@18.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@18.3.1))(utf-8-validate@5.0.10)(zod@3.25.76))(@reown/walletkit@1.7.0(bufferutil@4.2.0)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76))(@walletconnect/modal@2.7.0(@types/react@19.3.3)(react@18.3.1))(ethers@6.17.0(bufferutil@4.2.0)(utf-8-validate@5.0.10))
       '@hashgraph/proto': 2.25.0(ansi-regex@6.2.2)(ansi-styles@6.2.3)(debug@4.4.3)(protobufjs@8.6.6)(strip-ansi@7.1.2)
-      '@hashgraph/sdk': 2.81.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))
+      '@hashgraph/sdk': 2.80.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))
       '@hashgraphonline/hashinal-wc': 2.0.64(@hiero-ledger/sdk@2.79.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10)))(@reown/appkit-controllers@1.8.17(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76))(@reown/walletkit@1.7.0(bufferutil@4.2.0)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76))(@types/react@19.3.3)(@walletconnect/modal@2.7.0(@types/react@19.3.3)(react@18.3.1))(ansi-regex@6.2.2)(ansi-styles@6.2.3)(bn.js@5.2.5)(bufferutil@4.2.0)(debug@4.4.3)(ethers@6.17.0(bufferutil@4.2.0)(utf-8-validate@5.0.10))(protobufjs@8.6.6)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))(react@18.3.1)(strip-ansi@7.1.2)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@18.3.1))(utf-8-validate@5.0.10)(zod@3.25.76)
-      '@kiloscribe/inscription-sdk': 2.0.10-canary.9(@hashgraph/sdk@2.81.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10)))(@reown/appkit@1.8.17(@types/react@19.3.3)(bufferutil@4.2.0)(debug@4.4.3)(react@18.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@18.3.1))(utf-8-validate@5.0.10)(zod@3.25.76))(@reown/walletkit@1.7.0(bufferutil@4.2.0)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76))(@walletconnect/modal@2.7.0(@types/react@19.3.3)(react@18.3.1))(bufferutil@4.2.0)(debug@4.4.3)(ethers@6.17.0(bufferutil@4.2.0)(utf-8-validate@5.0.10))(utf-8-validate@5.0.10)
+      '@kiloscribe/inscription-sdk': 2.0.10-canary.9(@hashgraph/sdk@2.80.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10)))(@reown/appkit@1.8.17(@types/react@19.3.3)(bufferutil@4.2.0)(debug@4.4.3)(react@18.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@18.3.1))(utf-8-validate@5.0.10)(zod@3.25.76))(@reown/walletkit@1.7.0(bufferutil@4.2.0)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76))(@walletconnect/modal@2.7.0(@types/react@19.3.3)(react@18.3.1))(bufferutil@4.2.0)(debug@4.4.3)(ethers@6.17.0(bufferutil@4.2.0)(utf-8-validate@5.0.10))(utf-8-validate@5.0.10)
       '@noble/curves': 2.4.0
       '@types/localtunnel': 2.0.4
       axios: 1.22.0(debug@4.4.3)
@@ -5949,10 +5936,10 @@ snapshots:
 
   '@js-sdsl/ordered-map@4.4.2': {}
 
-  '@kiloscribe/inscription-sdk@2.0.10-canary.9(@hashgraph/sdk@2.81.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10)))(@reown/appkit@1.8.17(@types/react@19.3.3)(bufferutil@4.2.0)(debug@4.4.3)(react@18.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@18.3.1))(utf-8-validate@5.0.10)(zod@3.25.76))(@reown/walletkit@1.7.0(bufferutil@4.2.0)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76))(@walletconnect/modal@2.7.0(@types/react@19.3.3)(react@18.3.1))(bufferutil@4.2.0)(debug@4.4.3)(ethers@6.17.0(bufferutil@4.2.0)(utf-8-validate@5.0.10))(utf-8-validate@5.0.10)':
+  '@kiloscribe/inscription-sdk@2.0.10-canary.9(@hashgraph/sdk@2.80.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10)))(@reown/appkit@1.8.17(@types/react@19.3.3)(bufferutil@4.2.0)(debug@4.4.3)(react@18.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@18.3.1))(utf-8-validate@5.0.10)(zod@3.25.76))(@reown/walletkit@1.7.0(bufferutil@4.2.0)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76))(@walletconnect/modal@2.7.0(@types/react@19.3.3)(react@18.3.1))(bufferutil@4.2.0)(debug@4.4.3)(ethers@6.17.0(bufferutil@4.2.0)(utf-8-validate@5.0.10))(utf-8-validate@5.0.10)':
     dependencies:
-      '@hashgraph/hedera-wallet-connect': 2.0.4-canary.3ca04e9.0(@hashgraph/sdk@2.81.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10)))(@reown/appkit@1.8.17(@types/react@19.3.3)(bufferutil@4.2.0)(debug@4.4.3)(react@18.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@18.3.1))(utf-8-validate@5.0.10)(zod@3.25.76))(@reown/walletkit@1.7.0(bufferutil@4.2.0)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76))(@walletconnect/modal@2.7.0(@types/react@19.3.3)(react@18.3.1))(ethers@6.17.0(bufferutil@4.2.0)(utf-8-validate@5.0.10))
-      '@hashgraph/sdk': 2.81.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))
+      '@hashgraph/hedera-wallet-connect': 2.0.4-canary.3ca04e9.0(@hashgraph/sdk@2.80.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10)))(@reown/appkit@1.8.17(@types/react@19.3.3)(bufferutil@4.2.0)(debug@4.4.3)(react@18.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@18.3.1))(utf-8-validate@5.0.10)(zod@3.25.76))(@reown/walletkit@1.7.0(bufferutil@4.2.0)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76))(@walletconnect/modal@2.7.0(@types/react@19.3.3)(react@18.3.1))(ethers@6.17.0(bufferutil@4.2.0)(utf-8-validate@5.0.10))
+      '@hashgraph/sdk': 2.80.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))
       axios: 1.22.0(debug@4.4.3)
       date-fns: 4.4.0
       file-type: 21.3.4
@@ -6549,6 +6536,13 @@ snapshots:
       react-native: 0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10)
     optionalDependencies:
       '@types/react': 19.3.3
+
+  '@react-native/virtualized-lists@0.88.1(react-native@0.88.1(@babel/core@7.29.17)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))(react@18.3.1)':
+    dependencies:
+      invariant: 2.2.4
+      nullthrows: 1.1.1
+      react: 18.3.1
+      react-native: 0.88.1(@babel/core@7.29.17)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10)
 
   '@reown/appkit-common@1.7.8(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.22.4)':
     dependencies:
@@ -9574,8 +9568,6 @@ snapshots:
 
   bn.js@5.2.1: {}
 
-  bn.js@5.2.3: {}
-
   bn.js@5.2.5: {}
 
   body-parser@2.4.0:
@@ -11371,21 +11363,6 @@ snapshots:
       '@types/node': 22.19.7
       long: 5.3.2
 
-  protobufjs@8.0.0:
-    dependencies:
-      '@protobufjs/aspromise': 1.1.2
-      '@protobufjs/base64': 1.1.2
-      '@protobufjs/codegen': 2.0.5
-      '@protobufjs/eventemitter': 1.1.1
-      '@protobufjs/fetch': 1.1.1
-      '@protobufjs/float': 1.0.2
-      '@protobufjs/inquire': 1.1.2
-      '@protobufjs/path': 1.1.2
-      '@protobufjs/pool': 1.1.0
-      '@protobufjs/utf8': 1.1.2
-      '@types/node': 22.19.7
-      long: 5.3.2
-
   protobufjs@8.6.6:
     dependencies:
       long: 5.3.2
@@ -11479,10 +11456,10 @@ snapshots:
       fast-base64-decode: 1.0.0
       react-native: 0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10)
 
-  react-native-get-random-values@2.0.0(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10)):
+  react-native-get-random-values@1.11.0(react-native@0.88.1(@babel/core@7.29.17)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10)):
     dependencies:
       fast-base64-decode: 1.0.0
-      react-native: 0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10)
+      react-native: 0.88.1(@babel/core@7.29.17)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10)
 
   react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10):
     dependencies:
@@ -11518,6 +11495,46 @@ snapshots:
       yargs: 17.7.3
     optionalDependencies:
       '@types/react': 19.3.3
+    transitivePeerDependencies:
+      - '@babel/core'
+      - '@react-native-community/cli'
+      - '@react-native/metro-config'
+      - bufferutil
+      - supports-color
+      - utf-8-validate
+
+  react-native@0.88.1(@babel/core@7.29.17)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10):
+    dependencies:
+      '@react-native/asset-utils': 0.88.1
+      '@react-native/codegen': 0.88.1(@babel/core@7.29.17)
+      '@react-native/community-cli-plugin': 0.88.1(bufferutil@4.2.0)(utf-8-validate@5.0.10)
+      '@react-native/gradle-plugin': 0.88.1
+      '@react-native/normalize-colors': 0.88.1
+      '@react-native/virtualized-lists': 0.88.1(react-native@0.88.1(@babel/core@7.29.17)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))(react@18.3.1)
+      anser: 1.4.10
+      ansi-regex: 5.0.1
+      base64-js: 1.5.1
+      flow-enums-runtime: 0.0.6
+      flow-parser: 0.327.0
+      hermes-compiler: 260318099.0.5
+      invariant: 2.2.4
+      memoize-one: 5.2.1
+      metro-runtime: 0.87.3
+      metro-source-map: 0.87.3
+      nullthrows: 1.1.1
+      pretty-format: 29.7.0
+      promise: 8.3.0
+      react: 18.3.1
+      react-devtools-core: 6.1.5(bufferutil@4.2.0)(utf-8-validate@5.0.10)
+      react-refresh: 0.14.2
+      regenerator-runtime: 0.13.11
+      scheduler: 0.28.0
+      semver: 7.8.6
+      stacktrace-parser: 0.1.11
+      tinyglobby: 0.2.17
+      whatwg-fetch: 3.6.20
+      ws: 7.5.14(bufferutil@4.2.0)(utf-8-validate@5.0.10)
+      yargs: 17.7.3
     transitivePeerDependencies:
       - '@babel/core'
       - '@react-native-community/cli'
