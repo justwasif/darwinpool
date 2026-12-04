@@ -3,8 +3,9 @@ import { readFileSync } from 'node:fs';
 import * as shared from '../src/index.js';
 
 describe('shared package scaffold', () => {
-  it('loads as an ES module without inventing business exports', () => {
-    expect(Object.keys(shared)).toEqual([]);
+  it('exposes the Phase 4A business APIs', () => {
+    expect(shared.RiskQuoteSchema).toBeDefined();
+    expect(shared.computeEpochBooks).toBeTypeOf('function');
   });
 
   it('exposes the compiled entrypoint and declarations', () => {
