@@ -1,0 +1,127 @@
+# DarwinPool Build Progress
+
+> Shared orchestrator/worker checklist covering every section of `SPEC.md` and its Definition of Done.
+> Orchestrator: Antigravity | Worker: Mel (`mel agent --model auto --mode genius`)
+
+## Resource & Credit Budget
+
+- **Mel credit budget (DarwinPool only):** `2,000` credits max
+- **Credits spent so far:** `0 / 2,000`
+- **Active DarwinPool background PIDs:** none
+- **Assigned DarwinPool ports:**
+  - Web app: `3410`
+  - x402 gateway: `3411`
+  - Indexer: `3412`
+  - MCP server: `3413`
+  - Anvil: `8645`
+- **Container / DB prefix:** `darwinpool-`
+
+### Credit Ledger by Phase
+
+| Phase | Description | Credits Spent | Cumulative | Notes |
+|---|---|---:|---:|---|
+| 1 | Monorepo scaffold, `.gitignore`, `.env.example`, CI | 0 | 0 | Starting |
+| 2 | Wallet & account generation script + `MORNING_TODO.md` | 0 | 0 | Pending |
+| 3 | Contracts (`DarwinFeeHook`, `QuoteVerifier`, `FleetController`, `StrategyShareToken`, `SpeciationLauncher`) + tests | 0 | 0 | Pending |
+| 4 | Shared packages (`shared`, `hedera`, `ens`, `uniswap`) | 0 | 0 | Pending |
+| 5 | Agent runtime + 3 genomes + x402 gateway + HCS + SaucerSwap hedging | 0 | 0 | Pending |
+| 6 | EvolutionEngine (prune + speciate + CCA launch) | 0 | 0 | Pending |
+| 7 | Indexer + Next.js web app (all §8 pages) + Playwright | 0 | 0 | Pending |
+| 8 | `packages/client` (npm + MCP), `backtest/`, SPEC §9 docs | 0 | 0 | Pending |
+| 9 | Testnet/mainnet deployment + real epoch execution | 0 | 0 | Pending |
+
+---
+
+## Phase Checklist
+
+### Phase 1: Monorepo Scaffold & CI
+- [ ] `pnpm-workspace.yaml`, root `package.json`, `tsconfig.base.json`, workspace directory layout matching SPEC §2
+- [ ] `.gitignore` verified (`.env`, `.env.local`, `*.key`, `keys/`, build artifacts ignored)
+- [ ] `.env.example` documenting all required environment variables (no secret values)
+- [ ] `contracts/` Foundry workspace initialized (`foundry.toml` with pinned compiler/settings)
+- [ ] `.github/workflows/ci.yml` running Foundry (`forge test`) and workspace `vitest` / typecheck
+- [ ] Initial `AI_DISCLOSURE.md`, `docs/ADDRESSES.md`, `docs/DECISIONS.md` scaffolds committed
+- [ ] Verified: CI commands pass locally (`forge test --jobs 4`, `pnpm -r --workspace-concurrency=2 test`)
+
+### Phase 2: Wallet & Account Generation Script
+- [ ] Script generating required wallets/keys (Sepolia deployer/operator, agent signers, Hedera accounts/keys) writing secrets **only** to `.env.local` (never overwriting existing populated keys)
+- [ ] Outputs/updates `MORNING_TODO.md` with every generated address requiring funding and every user-only portal/API action from SPEC §10
+- [ ] Verified: `.env.local` git-ignored, zero secrets in git diff, script tested cleanly
+
+### Phase 3: Smart Contracts (SPEC §5.4, §6.1, §6.3)
+- [ ] Official ENSv2 & Uniswap v4 Sepolia/chain addresses researched and recorded in `docs/ADDRESSES.md` + chain choice in `docs/DECISIONS.md`
+- [ ] `QuoteVerifier.sol` — EIP-712 risk-quote struct & signature verification library
+- [ ] `FleetController.sol` — onchain fleet state: generations, alive/pruned status, ENS verification / mirror relayer support, signer registry
+- [ ] `DarwinFeeHook.sol` — built on official `v4-template` / `BaseHook`, `DYNAMIC_FEE_FLAG`, `beforeSwap` (verify quote, freshness, pool match, alive fleet agent via ENS/controller, clamp fee `[5 bps, 100 bps]`, default fee fallback), `afterSwap` (return-delta hook fee rebate credited to quoting agent, `claim()`), events (`QuoteApplied`, `QuoteRejected`, `RebateAccrued`, `RebateClaimed`), `HookMiner` address mining
+- [ ] `StrategyShareToken.sol` — ERC-20 share token per generation with pro-rata hook rebate claim mechanism
+- [ ] `SpeciationLauncher.sol` — deploys `StrategyShareToken`, integrates official Uniswap Continuous Clearing Auction (CCA), transfers clearing proceeds to child capital, seeds v4 pool with `DarwinFeeHook` at clearing price
+- [ ] Deploy & configure scripts under `contracts/script/`
+- [ ] Foundry tests: unit tests, fuzz tests (fee clamping & signatures), pruned-agent rejection path, Sepolia `PoolManager` fork test
+- [ ] Verified: `forge test --jobs 4` green
+
+### Phase 4: Shared Packages (SPEC §2, §4, §5, §6)
+- [ ] `packages/shared` — shared types, EIP-712 quote schema, genome schema, HCS message schemas (`PNL_LEDGER`, `DECISIONS`, `REPUTATION`, `EVOLUTION`), constants, unit tests
+- [ ] `packages/hedera` — `@hashgraph/sdk` + `hedera-agent-kit` + Hashgraph Online (`HCS-10`/`HCS-14`) wrappers: accounts, HCS topics, HTS/USDC transfers, Mirror Node client, ERC-8004 registry client, unit tests
+- [ ] `packages/ens` — ENSv2 client: `fleet.darwinpool.eth` subregistry, agent subnames, EAC role grant/revoke/delegate, ENSIP-25/26/28 (signed consent)/31 records + custom `darwinpool.*` records + verification helpers, mainnet sync, unit tests
+- [ ] `packages/uniswap` — v4 pool & `DarwinFeeHook` client, Uniswap API client (LP rebalance & treasury swaps), CCA client, unit tests
+- [ ] Verified: `pnpm -r --workspace-concurrency=2 build && pnpm -r --workspace-concurrency=2 test` green
+
+### Phase 5: Agent Runtime, Genomes, x402 Gateway & Hedging (SPEC §3, §4)
+- [ ] `agents/genomes` — starting genomes: `momentum-01`, `meanrev-02`, `naive-03` with distinct pricing models, LLM cadence, feature weights, spending policies, risk appetites
+- [ ] `agents/runtime` — pricing engine using live oracles (Supra/Chainlink/Pyth on Hedera), Uniswap & SaucerSwap pool state, swap flow, news feed, x402-paid inference & third-party data feeds (real sellers documented in `docs/DECISIONS.md`), EIP-712 signing, HCS `DECISIONS` & `PNL_LEDGER` logging
+- [ ] SaucerSwap V2 hedging & order management (native limit orders or conditional orders) + guardrails (per-trade cap, per-epoch cap, human approval threshold) logging both allowed and blocked actions
+- [ ] `services/x402-gateway` — `GET /v1/quote`, `POST /v1/feedback`, Blocky402 x402 middleware on Hedera (testnet + mainnet config), `/.well-known/agent-card.json` per agent (A2A), UCP manifest, non-builder vs `test` traffic tagging
+- [ ] Verified: integration & unit tests green
+
+### Phase 6: EvolutionEngine (SPEC §7)
+- [ ] `agents/evolution` — configurable epoch length (10m demo / 24h live), HCS-only `PNL_LEDGER` scoring excluding `test` traffic (`netMargin`, reputation, quote accuracy)
+- [ ] Prune workflow: revoke EAC roles, set `darwinpool.status=pruned`, remove hook signer, sweep remaining balance to treasury
+- [ ] Speciate workflow: Gaussian genome mutation + occasional model/strategy swap, create Hedera account, mint ENS subname + delegated EAC roles, register ERC-8004 + HCS-14, launch `SpeciationLauncher` / CCA
+- [ ] Idempotent & crash-resumable state machine logging every step to HCS `EVOLUTION` topic
+- [ ] Admin-protected manual "Close Epoch" trigger
+- [ ] Verified: full lifecycle & crash-resume tests green
+
+### Phase 7: Indexer & Web App (SPEC §8)
+- [ ] `services/indexer` — ingests HCS (`PNL_LEDGER`, `DECISIONS`, `REPUTATION`, `EVOLUTION`), Hedera Mirror Node, and EVM/ENS events into Postgres (`darwinpool-` prefixed) with REST API on port `3412`
+- [ ] `apps/web` — Next.js + Tailwind on port `3410`, zero hard-coded demo values:
+  - [ ] Fleet Tree page (live ENSv2 subtree, alive/pruned/generations, live RPC record resolution, ENSIP-25/26/28/31 pass/fail checks)
+  - [ ] Agent page (live HCS P&L, HashScan links, decision log, genome, reputation, hook rebates, human guardrail approval UI)
+  - [ ] Buy a Quote page (wallet connect or capped burner labelled `test`, real x402 quote purchase, live tx + HCS entry)
+  - [ ] Hook Playground page (simulate & execute swap via `DarwinFeeHook`, fresh quote vs no quote vs pruned agent `QuoteRejected`)
+  - [ ] Evolution page (epoch history, admin "Close Epoch" trigger, CCA auction status per child)
+  - [ ] Backtest page (LVR replay charts & tables)
+- [ ] Playwright E2E tests (`--workers=1`) passing
+
+### Phase 8: Public Client / MCP, Backtest & Docs (SPEC §3.3, §6.4, §9)
+- [ ] `packages/client` — publish-ready npm package + MCP server (`darwinpool_risk_quote` tool with automatic x402 payment, port `3413`) + install snippet
+- [ ] `backtest/` — historical ETH/USDC v3/v4 swap replay comparing fixed 0.05% fee vs `DarwinFeeHook` dynamic fees, outputting chart & table
+- [ ] `README.md` — pitch, architecture diagram, setup, economic model, agent decision-making, guardrails, contract table with file & line links, HashScan/Etherscan/ENS links
+- [ ] `FEEDBACK.md` — detailed Uniswap building feedback
+- [ ] `docs/ARCHITECTURE.md`, `docs/ECONOMICS.md`, `docs/SECURITY.md`, `docs/DEMO.md` (3:00–3:30 human voiceover script), `docs/ADDRESSES.md`, `docs/DECISIONS.md`
+- [ ] `AI_DISCLOSURE.md` fully updated
+
+### Phase 9: Deployment & Real Epoch Run
+- [ ] Deploy contracts to Ethereum Sepolia (and any required reference contracts like CCA / ERC-8004 if missing), verify on explorer, record in `docs/ADDRESSES.md`
+- [ ] Set up Hedera testnet accounts, HCS topics, ERC-8004 & HCS-14 identities, 3 live starting agents
+- [ ] Run real epoch on testnet/Sepolia: live quotes, hedging + guardrail logs, hook swaps (valid + pruned rejection), real epoch close (prune + speciate + CCA + v4 pool)
+- [ ] Deploy/configure mainnet pieces where funded; document all remaining user-only funding/actions in `MORNING_TODO.md`
+
+---
+
+## SPEC §11 Definition of Done
+
+- [ ] All contracts deployed and checked on block explorers; addresses recorded in `docs/ADDRESSES.md`
+- [ ] 3 starting agents live, each with a Hedera account, ENS subname (Sepolia + mainnet), ERC-8004 entry and HCS-14 ID
+- [ ] Real x402 revenue from at least one non-builder counterparty, plus agent-paid inference and data, all on HCS
+- [ ] Hedging decisions on SaucerSwap, with guardrail blocks and human approvals logged
+- [ ] DarwinFeeHook applying quote fees on Sepolia, rejecting pruned agents, paying rebates
+- [ ] At least one real epoch close: one prune and one speciation with a cleared CCA auction and a seeded v4 pool
+- [ ] Web app live on Vercel with no hard-coded values; Playwright tests passing
+- [ ] Foundry and vitest test suites green in CI (GitHub Actions)
+- [ ] README, FEEDBACK.md, SECURITY.md, DEMO.md, AI_DISCLOSURE.md complete
+
+---
+
+## Blockers & Notes
+
+- *None yet.*
