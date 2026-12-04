@@ -6,7 +6,7 @@
 ## Resource & Credit Budget
 
 - **Mel credit budget (DarwinPool only):** `2,000` credits max
-- **Credits spent so far:** `~149.3 / 2,000` (Phase 1: `79.3` exact; Phase 2: `<= 70`, stopped by 480s timeout before credit cap)
+- **Credits spent so far:** `~300.3 / 2,000` (Phase 1: `79.3`; Phase 2: `<= 70`; Phase 3A: `151`)
 - **Active DarwinPool background PIDs:** none
 - **Assigned DarwinPool ports:**
   - Web app: `3410`
@@ -22,7 +22,7 @@
 |---|---|---:|---:|---|
 | 1 | Monorepo scaffold, `.gitignore`, `.env.example`, CI | 79.3 | 79.3 | Done & verified |
 | 2 | Wallet & account generation script + `MORNING_TODO.md` | <=70 | ~149.3 | Done & verified (30 tests green) |
-| 3 | Contracts (`DarwinFeeHook`, `QuoteVerifier`, `FleetController`, `StrategyShareToken`, `SpeciationLauncher`) + tests | 0 | ~149.3 | Starting |
+| 3 | Contracts (`DarwinFeeHook`, `QuoteVerifier`, `FleetController`, `StrategyShareToken`, `SpeciationLauncher`) + tests | 151 | ~300.3 | 3A done & verified (25/25 Foundry + live Sepolia fork green & pushed); 3B starting |
 | 4 | Shared packages (`shared`, `hedera`, `ens`, `uniswap`) | 0 | 0 | Pending |
 | 5 | Agent runtime + 3 genomes + x402 gateway + HCS + SaucerSwap hedging | 0 | 0 | Pending |
 | 6 | EvolutionEngine (prune + speciate + CCA launch) | 0 | 0 | Pending |
@@ -67,7 +67,7 @@
 - Official sources disagree with three supplied ENS addresses; corrected artifact addresses and exact source URLs recorded. ADR-002 accepts co-location but does not claim live ENS integration was exercised.
 - Rebate policy: tests configure 10 bps, owner may configure 0–100 bps; only positive unspecified output is charged, so exact-output swaps earn no rebate.
 - Manual source review covered signature/domain validation, authorization, failed ENS reads, swap attribution reset and bounded return-delta accounting. No independent audit or deployed ENS permission/record mutation was performed.
-- Push to `origin main` was blocked by the execution environment's main-branch publishing restriction; local logical commits retained. Live CI status is unverified.
+- Antigravity independently reviewed Phase 3A contracts, verified `DarwinFeeHookForkTest::testSepoliaPoolManager` PASS live against Sepolia (`0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`), and pushed commits `f576d81..65d3199` to `origin main`.
 - Phase 3B contracts, CCA, deployment scripts and live deployments remain out of scope.
 
 ### Phase 4: Shared Packages (SPEC §2, §4, §5, §6)
