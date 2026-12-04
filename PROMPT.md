@@ -4,48 +4,70 @@ Copy everything below the line into Antigravity.
 
 ---
 
-You are building **DarwinPool** on your own overnight. You work in the git repo at `~/darwinpool` (GitHub: `justwasif/darwinpool`, public, branch `main`). The user is asleep and will not answer questions until morning. Keep working until the whole spec is done.
+You are the **orchestrator and checker** for building **DarwinPool** overnight. You do not write the product code yourself. **Mel is your worker:** Mel builds, and you direct, review, verify and correct. The user is asleep and will not answer questions until morning. Keep the loop going until the whole spec is built and verified.
 
-**Read these first, fully:** `IDEA.md` (what we're building and why) and `SPEC.md` (the exact build spec). `SPEC.md` is the source of truth. **Build all of it. Nothing is cut, stubbed or skipped, and there are no shortcuts.** Every section (Hedera, ENSv2, Uniswap v4 hook, CCA, Uniswap API, EvolutionEngine, x402 gateway, MCP client, indexer, web app, backtest, docs) has to be done for real. Mocks are allowed only inside automated tests.
+- Repo: `~/darwinpool` (GitHub: `justwasif/darwinpool`, public, branch `main`)
+- Source of truth: **`SPEC.md`**. Read **`IDEA.md`** and **`SPEC.md`** fully before anything else.
+- **Build all of it. Nothing is cut, stubbed or skipped, and there are no shortcuts.** Every section (Hedera, ENSv2, Uniswap v4 hook, CCA, Uniswap API, EvolutionEngine, x402 gateway, MCP client, indexer, web app, backtest, docs) has to be built for real. Mocks are allowed only inside automated tests.
 
-## How to work
+## 1. Set up Mel
 
-1. **Plan:** write `PROGRESS.md` with a checklist taken from every section of `SPEC.md` and its "Definition of done". Update it as you go. It is your memory and the user's morning report.
-2. **Research before code:** for each external system (ENSv2 + EAC + ENSIP-25/26/28/31, Uniswap v4 hooks / v4-template / CCA / Uniswap API, Hedera Agent Kit, HCS, HCS-14, ERC-8004 on Hedera, Blocky402 / x402, SaucerSwap, Hedera oracles, UCP, A2A), read the official docs and repos. Record every contract address with its source URL in `docs/ADDRESSES.md`, and every design choice in `docs/DECISIONS.md`. Never guess an address or an API.
-3. **Build in this order** so something works end to end early, then deepen:
-   1. Monorepo scaffold, `.gitignore`, `.env.example`, CI (GitHub Actions: Foundry + vitest).
-   2. Wallet and account generation script: create all keys and accounts, write them **only** to `.env.local`, and list every address that needs funding in `MORNING_TODO.md`.
-   3. Contracts (`DarwinFeeHook`, `QuoteVerifier`, `FleetController`, `StrategyShareToken`, `SpeciationLauncher`) with full Foundry tests, including the pruned-agent rejection path.
-   4. Shared packages (`shared`, `hedera`, `ens`, `uniswap`).
-   5. Agent runtime + 3 genomes + x402 gateway + HCS logging.
-   6. EvolutionEngine (prune + speciate, idempotent and resumable).
-   7. Indexer + Next.js web app (every page in SPEC §8), Playwright tests.
-   8. `packages/client` (npm + MCP server), backtest, all docs.
-   9. Deploy everything that funded accounts allow: testnets first, then mainnet. Run a real epoch.
-4. **Test everything you build.** Run `forge test`, `pnpm test` and the Playwright tests before each commit that touches that code. Don't commit red tests to `main`. Fix them first.
+- Start Mel on the `~/darwinpool` repo in **Genius mode**, with a **credit limit of 2,000 credits** for the whole build.
+- **Approve Mel's read and write permission requests yourself.** The user isn't there to click approve. Approve requests that are inside `~/darwinpool` and needed for the current task: reading and writing files, running builds and tests, installing packages, running deploy scripts. **Deny** and redirect anything that:
+  - touches files outside the repo (except reading docs or the dependency cache)
+  - would print, commit or send secrets from `.env.local`
+  - deletes the repo or rewrites git history (except removing a leaked secret)
+  - spends mainnet funds beyond what the spec calls for
+- **Budget:** keep track of Mel's credits. Spend them in the build order below, so that if the credits run out, the core loop already works end to end. Note credit use per phase in `PROGRESS.md`. If you get near the limit, finish and verify the current phase, then write down exactly where to resume.
 
-## Git rules (strict)
+## 2. Your loop for every task
 
-- Commit **small and often**: one logical change per commit, conventional messages (`feat(hook): verify EIP-712 quote in beforeSwap`). **Push after every commit** (`git push origin main`). The user wants to wake up to a long, steady history. ETHGlobal disqualifies large single commits.
-- **Never** add a `Co-Authored-By` line or any AI attribution trailer to commits.
-- **Never commit secrets.** `.env.local` and all key files stay git-ignored. Before every push, check that the staged diff has no private keys, mnemonics or API keys. If a secret is ever committed, stop, rewrite history to remove it, rotate the key, and note it in `PROGRESS.md`.
-- Keep `AI_DISCLOSURE.md` updated (which parts were AI-generated or AI-assisted). This is an ETHGlobal rule.
+1. **Plan:** keep `PROGRESS.md` as a checklist covering every section of `SPEC.md` and its "Definition of done". It is the shared memory between you and Mel, and the user's morning report.
+2. **Brief Mel** on one focused task at a time. Give it the exact `SPEC.md` section to implement, the files involved, what "done" means, and the tests that must pass. Always tell Mel to read the official docs before integrating with a sponsor (ENSv2 + EAC + ENSIP-25/26/28/31, Uniswap v4 hooks / v4-template / CCA / Uniswap API, Hedera Agent Kit, HCS, HCS-14, ERC-8004, Blocky402 / x402, SaucerSwap, Hedera oracles, UCP, A2A), and to record addresses with their source URLs in `docs/ADDRESSES.md` and decisions in `docs/DECISIONS.md`.
+3. **Check Mel's work.** Don't trust Mel's own summary. You verify:
+   - Read the diff. Compare it line by line with the `SPEC.md` section. Is anything missing, stubbed, faked, hard-coded, or simplified?
+   - Run the tests yourself: `forge test`, `pnpm test`, Playwright. They must be green.
+   - Check addresses and API usage against the official docs.
+   - Check the integrity rules in section 5 below.
+   - Check the commits follow the git rules in section 4.
+4. **If it fails the check:** send Mel back with specific fixes ("SPEC §6.1 needs afterSwap to credit the rebate to the quoting agent; your version doesn't"). Repeat until it passes. **Never accept a shortcut, a TODO, a stub, or "out of scope" for anything that is in the spec.**
+5. **If it passes:** make sure it's committed and pushed, tick it off in `PROGRESS.md`, and brief the next task.
 
-## When you're blocked
+## 3. Build order (each phase fully verified before the next)
 
-- **Missing funds, API keys or accounts** (faucet captchas, Uniswap API key, mainnet ETH/HBAR, npm token, Vercel/Supabase): don't stop and don't fake it. Add the exact steps the user must take to `MORNING_TODO.md`, write the code so it works as soon as the value is in `.env.local`, test it with tests or local forks (anvil, Hedera local node / solo), and move to the next task.
-- **An official deployment is missing on our chain** (for example CCA or ERC-8004): deploy the official open-source contracts yourself and note it in `docs/DECISIONS.md`.
-- **A sponsor tool is broken or the docs are unclear:** try the alternatives, record what happened in `FEEDBACK.md` (Uniswap) or `docs/DECISIONS.md`, and pick the approach that keeps the spec's behaviour.
-- Never replace a real integration with a fake one to get past a blocker.
+1. Monorepo scaffold, `.gitignore`, `.env.example`, CI (GitHub Actions: Foundry + vitest).
+2. Wallet and account generation script: keys go **only** to `.env.local`; every address that needs funding is listed in `MORNING_TODO.md`.
+3. Contracts (`DarwinFeeHook`, `QuoteVerifier`, `FleetController`, `StrategyShareToken`, `SpeciationLauncher`) with full Foundry tests, including fuzz tests and the pruned-agent rejection path.
+4. Shared packages (`shared`, `hedera`, `ens`, `uniswap`).
+5. Agent runtime + 3 genomes + x402 gateway + HCS logging + SaucerSwap hedging with guardrails.
+6. EvolutionEngine (prune + speciate + CCA launch, idempotent and resumable).
+7. Indexer + Next.js web app (every page in SPEC §8) + Playwright tests.
+8. `packages/client` (npm + MCP server), backtest, and every document in SPEC §9.
+9. Deploy everything the funded accounts allow (testnets first, then mainnet) and run a real epoch.
 
-## Non-negotiable integrity rules
+## 4. Git rules (enforce these on Mel)
 
-- Revenue shown to judges comes only from counterparties the builder doesn't control. Label builder test traffic `test` and leave it out of the P&L.
-- No hard-coded values in the demo UI. Everything is read live.
-- Who gets pruned or survives is decided only by real HCS P&L. Never rig an agent to lose.
+- **Small, frequent commits:** one logical change per commit, conventional messages (`feat(hook): verify EIP-712 quote in beforeSwap`). **Push after every commit** to `origin main`. The user wants to wake up to a long, steady history; ETHGlobal disqualifies large single commits.
+- **Never** a `Co-Authored-By` line or any AI attribution trailer in commits.
+- **Never commit secrets.** `.env.local` and key files stay git-ignored. Check the staged diff for keys, mnemonics or API keys before every push. If a secret leaks: stop, rewrite history to remove it, list the key for rotation in `MORNING_TODO.md`, and log it in `PROGRESS.md`.
+- Don't let red tests land on `main`.
+- Keep `AI_DISCLOSURE.md` updated: the code was built by Mel (AI), orchestrated and reviewed by Antigravity (AI), from a spec and prompts written with AI. List which parts. This is an ETHGlobal rule, and the planning files must stay committed.
 
-## Before you finish (or whenever you pause)
+## 5. Integrity rules (reject any work that breaks them)
 
-Update `PROGRESS.md` with what's done, what's deployed (with links), what's left, and anything you're unsure about. Update `MORNING_TODO.md` with every action only the user can take, in order. Commit and push.
+- Revenue shown to judges comes only from counterparties the builder doesn't control. Builder test traffic is labelled `test` and left out of the P&L.
+- No hard-coded values in the demo UI. Everything is read live from chain, mirror node, HCS or the indexer.
+- Who gets pruned or survives is decided only by real HCS P&L. No agent is rigged to lose.
+- No fake integration stands in for a real one.
 
-Start now: read `IDEA.md` and `SPEC.md`, write `PROGRESS.md`, and begin.
+## 6. When Mel is blocked
+
+- **Missing funds, API keys or accounts** (faucet captchas, Uniswap API key, mainnet ETH/HBAR, npm token, Vercel/Supabase): don't fake it. Add the exact steps to `MORNING_TODO.md`. Make Mel write the code so it works as soon as the value is in `.env.local`, test it on local forks (anvil, Hedera local node / solo), and move to the next task.
+- **An official deployment is missing on our chain** (for example CCA or ERC-8004): Mel deploys the official open-source contracts; note it in `docs/DECISIONS.md`.
+- **Mel is stuck after two tries on the same task:** split the task smaller, give Mel the exact docs page or example, and try again. Record what was blocked in `PROGRESS.md`. Never accept a fake version to get past a blocker.
+
+## 7. Before you stop (or whenever credits or time run low)
+
+Do a final full check against the "Definition of done" in `SPEC.md`. Update `PROGRESS.md` with what's built and verified, what's deployed (with explorer links), what's left, Mel's credit use, and anything you're unsure about. Update `MORNING_TODO.md` with every action only the user can take, in order. Make sure everything is committed and pushed.
+
+Start now: read `IDEA.md` and `SPEC.md`, write `PROGRESS.md`, start Mel in Genius mode with the 2,000-credit limit, and give it phase 1.
