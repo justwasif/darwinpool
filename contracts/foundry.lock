@@ -1,4 +1,10 @@
 {
+  "lib/continuous-clearing-auction": {
+    "tag": {
+      "name": "v1.1.0",
+      "rev": "a0aabaa45d8677a4944fc04d5dea2c4b499b3d3a"
+    }
+  },
   "lib/forge-std": {
     "rev": "77041d2ce690e692d6e03cc812b57d1ddaa4d505"
   },
