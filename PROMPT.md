@@ -20,6 +20,31 @@ You are the **orchestrator and checker** for building **DarwinPool** overnight. 
   - spends mainnet funds beyond what the spec calls for
 - **Budget:** keep track of Mel's credits. Spend them in the build order below, so that if the credits run out, the core loop already works end to end. Note credit use per phase in `PROGRESS.md`. If you get near the limit, finish and verify the current phase, then write down exactly where to resume.
 
+### Another project is running in Mel at the same time: do not clash with it
+
+- **Only work with DarwinPool's own Mel project/session.** Never open, message, approve, stop, restart, or change the other Mel project, its files, its branch, or its processes.
+- Approve Mel requests only when they are for DarwinPool and inside `~/darwinpool`. Ignore and don't touch permission prompts that belong to the other project.
+- **Never kill processes you didn't start.** No `pkill node`, `killall`, `docker stop $(docker ps -q)`, or similar broad commands. Stop processes only by the exact PID you started (keep track of them in `PROGRESS.md`).
+- **Use DarwinPool's own ports** so nothing collides: web app `3410`, x402 gateway `3411`, indexer `3412`, MCP server `3413`, anvil `8645`, Hedera local node on its default ports only if they're free. Check a port is free (`ss -ltn`) before using it, and pick the next free one if not.
+- Prefix any Docker containers, volumes or databases with `darwinpool-`.
+- Don't change global settings shared with the other project: global npm/pnpm config, global git config, `~/.foundry`, shell profiles, system packages.
+
+### Keep memory and CPU low: the laptop must not freeze
+
+The laptop has **15 GB RAM and 12 CPU threads**, shared with the other Mel project and the desktop.
+- **Check `free -h` before starting anything heavy.** If available memory is **under 3 GB**, don't start anything new. Wait, or stop a DarwinPool process you started.
+- **Run only one heavy process at a time.** Never run the Hedera local node, anvil fork, `next dev`, Playwright and `forge test` all at once. Start what the current task needs, and stop it when the task is done.
+- Limit parallelism:
+  - `forge test --jobs 4` (or `FOUNDRY_JOBS=4`)
+  - `pnpm -r --workspace-concurrency=2`
+  - Playwright `--workers=1`
+  - `NODE_OPTIONS=--max-old-space-size=2048`
+  - Builds one package at a time, if needed
+- For the Hedera local network, prefer testnet. Run the local node (Docker, which is heavy) only if really needed, with memory limits, and stop it afterwards.
+- No dev servers left running in the background, and no file watchers or `--watch` modes left running when not in use.
+- Don't run `next build` and the Foundry fork tests at the same time.
+- If the system becomes slow or memory drops below 2 GB: stop DarwinPool's own processes first, wait, then continue with less parallelism.
+
 ## 2. Your loop for every task
 
 1. **Plan:** keep `PROGRESS.md` as a checklist covering every section of `SPEC.md` and its "Definition of done". It is the shared memory between you and Mel, and the user's morning report.
