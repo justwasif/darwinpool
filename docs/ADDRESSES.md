@@ -76,16 +76,23 @@ Hedera native IDs and EVM addresses are distinct. Record both where applicable.
 | HCS DECISIONS | | | | |
 | HCS REPUTATION | | | | |
 | HCS EVOLUTION | | | | |
-| ERC-8004 Identity registry | | | | |
-| ERC-8004 Reputation registry | | | | |
-| ERC-8004 Validation registry | | | | |
-| SaucerSwap V2 router | | | | |
-| SaucerSwap factory / quoter | | | | |
+| ERC-8004 Identity registry | 0.0.7919997 | `0x8004A818BFB912233c491871b3d84c89A494BD9e` | https://github.com/erc-8004/erc-8004-contracts#hedera-testnet | Official reference deployment; Mirror Node contract record confirmed, not deleted |
+| ERC-8004 Reputation registry | 0.0.7919998 | `0x8004B663056A597Dffe9eCcC1965A193B7388713` | https://github.com/erc-8004/erc-8004-contracts#hedera-testnet | Official reference deployment; Mirror Node contract record confirmed, not deleted |
+| ERC-8004 Validation registry | | | https://github.com/erc-8004/erc-8004-contracts/blob/master/contracts/ValidationRegistryUpgradeable.sol | No official Hedera deployment verified; client requires explicit configured deployment |
+| SaucerSwap V2 router | 0.0.1414040 | `0x0000000000000000000000000000000000159398` | https://raw.githubusercontent.com/saucerswaplabs/docs/main/developers/contracts.mdx | Official testnet table + Mirror Node contract record |
+| SaucerSwap V2 factory | 0.0.1197038 | `0x00000000000000000000000000000000001243ee` | https://raw.githubusercontent.com/saucerswaplabs/docs/main/developers/contracts.mdx | Official testnet table + Mirror Node contract record |
+| SaucerSwap V2 quoter | 0.0.1390002 | `0x00000000000000000000000000000000001535b2` | https://raw.githubusercontent.com/saucerswaplabs/docs/main/developers/contracts.mdx | Official testnet table + Mirror Node contract record |
 | SaucerSwap hedge pool | | | | |
 | USDC | | | | |
 | WHBAR | | | | |
 | Oracle (provider/feed to verify) | | | | |
 | Blocky402 facilitator / settlement contracts (if any) | | | | |
+
+Phase 4A verification (2026-12-05): deployment documentation was read from the
+projects' official GitHub sources. Public Mirror Node `/api/v1/contracts/{id}`
+returned HTTP 200, the listed EVM address, and `deleted: false` for each populated
+Hedera registry / V2 contract. This verifies deployment records, not trading
+liquidity, ABI execution, ownership, or successful funded transactions.
 
 ## Hedera Mainnet — EVM chain ID 295
 
@@ -106,8 +113,9 @@ funded by Phase 1.
 | ERC-8004 Identity registry | | | | |
 | ERC-8004 Reputation registry | | | | |
 | ERC-8004 Validation registry | | | | |
-| SaucerSwap V2 router | | | | |
-| SaucerSwap factory / quoter | | | | |
+| SaucerSwap V2 router | 0.0.3949434 | `0x00000000000000000000000000000000003c437a` | https://raw.githubusercontent.com/saucerswaplabs/docs/main/developers/contracts.mdx | Official mainnet table + Mirror Node contract record |
+| SaucerSwap V2 factory | 0.0.3946833 | `0x00000000000000000000000000000000003c3951` | https://raw.githubusercontent.com/saucerswaplabs/docs/main/developers/contracts.mdx | Official mainnet table + Mirror Node contract record |
+| SaucerSwap V2 quoter | 0.0.3949424 | `0x00000000000000000000000000000000003c4370` | https://raw.githubusercontent.com/saucerswaplabs/docs/main/developers/contracts.mdx | Official mainnet table + Mirror Node contract record |
 | SaucerSwap hedge pool | | | | |
 | USDC | | | | |
 | WHBAR | | | | |

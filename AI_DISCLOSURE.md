@@ -29,7 +29,10 @@ Update this table whenever a component changes; record verification in PROGRESS.
 | docs/ADDRESSES.md, docs/DECISIONS.md | Mel AI research and drafting | Phase 3A official deployment evidence and accepted ADR-002; stale supplied ENS addresses corrected |
 | contracts/src/{StrategyShareToken,SpeciationLauncher}.sol, contracts/test/{StrategyShareToken,SpeciationLauncher}.t.sol, contracts/script/*.s.sol | Mel AI implementation and tests | Phase 3B official CCA, real PoolManager and signed-quote shareholder rebate loop; see PROGRESS.md |
 | contracts/lib/continuous-clearing-auction | Unmodified official Uniswap code; Mel selected pin | v1.1.0 at a0aabaa45d8677a4944fc04d5dea2c4b499b3d3a, recursive dependencies |
-| Remaining Phases 4–9 | Pending | No deployed DarwinPool contracts, live agents or revenue claims |
+| packages/shared/src/*, packages/shared/test/* | Mel AI implementation and tests | Phase 4A strict schemas, Solidity-compatible quote encoding, canonical genome hashing and exclusion-based epoch accounting |
+| packages/hedera/src/*, packages/hedera/test/*, package manifests and TypeScript configurations, pnpm-lock.yaml | Mel AI implementation and dependency integration | Phase 4A real SDK/RPC integrations; automated transport-mocked tests, no funded transactions |
+| docs/ADDRESSES.md | Mel AI provenance checks | Phase 4A official GitHub deployment tables and live Hedera Mirror Node contract records |
+| Remaining Phases 4B–9 | Pending | No deployed DarwinPool contracts, live agents or revenue claims |
 
 ## Verification boundaries
 
