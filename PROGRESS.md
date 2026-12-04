@@ -6,7 +6,7 @@
 ## Resource & Credit Budget
 
 - **Mel credit budget (DarwinPool only):** `2,000` credits max
-- **Credits spent so far:** `~759.5 / 2,000` (Phase 1: `79.3`; Phase 2: `<= 70`; Phase 3A: `151`; Phase 3B: `136`; Phase 4A: `129`; Phase 4B: `104 + 65.2 + <=25`)
+- **Credits spent so far:** `~1,006.5 / 2,000` (Phase 1: `79.3`; Phase 2: `<= 70`; Phase 3: `287`; Phase 4: `~323.2`; Phase 5A: `137 + <=110`)
 - **Active DarwinPool background PIDs:** none
 - **Assigned DarwinPool ports:**
   - Web app: `3410`
@@ -24,7 +24,7 @@
 | 2 | Wallet & account generation script + `MORNING_TODO.md` | <=70 | ~149.3 | Done & verified (30 tests green) |
 | 3 | Contracts (`DarwinFeeHook`, `QuoteVerifier`, `FleetController`, `StrategyShareToken`, `SpeciationLauncher`) + tests | 287 | ~436.3 | Done & verified (3A: 151, 3B: 136; 40/40 Foundry + Sepolia fork green) |
 | 4 | Shared packages (`shared`, `hedera`, `ens`, `uniswap`) | ~323.2 | ~759.5 | Done & verified (255/255 Vitest green; caught & fixed ERC-7930 bug) |
-| 5 | Agent runtime + 3 genomes + x402 gateway + HCS + SaucerSwap hedging | 0 | ~759.5 | 5A (`genomes` + `runtime` + hedging) starting |
+| 5 | Agent runtime + 3 genomes + x402 gateway + HCS + SaucerSwap hedging | ~247 | ~1,006.5 | 5A (`genomes` + `runtime` + hedging + guardrails) done & verified (286/286 Vitest green); 5B (`x402-gateway`) starting |
 | 6 | EvolutionEngine (prune + speciate + CCA launch) | 0 | 0 | Pending |
 | 7 | Indexer + Next.js web app (all §8 pages) + Playwright | 0 | 0 | Pending |
 | 8 | `packages/client` (npm + MCP), `backtest/`, SPEC §9 docs | 0 | 0 | Pending |
@@ -77,9 +77,9 @@
 - [x] Verified: `pnpm -r --workspace-concurrency=2 build && typecheck && pnpm test` — 255/255 Vitest tests green
 
 ### Phase 5: Agent Runtime, Genomes, x402 Gateway & Hedging (SPEC §3, §4)
-- [ ] `agents/genomes` — starting genomes: `momentum-01`, `meanrev-02`, `naive-03` with distinct pricing models, LLM cadence, feature weights, spending policies, risk appetites
-- [ ] `agents/runtime` — pricing engine using live oracles (Supra/Chainlink/Pyth on Hedera), Uniswap & SaucerSwap pool state, swap flow, news feed, x402-paid inference & third-party data feeds (real sellers documented in `docs/DECISIONS.md`), EIP-712 signing, HCS `DECISIONS` & `PNL_LEDGER` logging
-- [ ] SaucerSwap V2 hedging & order management (native limit orders or conditional orders) + guardrails (per-trade cap, per-epoch cap, human approval threshold) logging both allowed and blocked actions
+- [x] `agents/genomes` — starting genomes: `momentum-01`, `meanrev-02`, `naive-03` with distinct pricing models, LLM cadence, feature weights, spending policies, risk appetites
+- [x] `agents/runtime` — AES-256-GCM keystore, live Pyth/Uniswap/SaucerSwap/Tavily feeds, x402-paid third-party inference & data buyer (+ Gemini fallback), EIP-712 pricing engine, HCS `DECISIONS` & `PNL_LEDGER` logging, ADR-003 & ADR-004 accepted
+- [x] SaucerSwap V2 hedging & conditional order management + hard guardrails (per-trade cap, per-epoch cap, EIP-191 human approval gate) logging allowed/blocked/pending/approved actions (286/286 Vitest green)
 - [ ] `services/x402-gateway` — `GET /v1/quote`, `POST /v1/feedback`, Blocky402 x402 middleware on Hedera (testnet + mainnet config), `/.well-known/agent-card.json` per agent (A2A), UCP manifest, non-builder vs `test` traffic tagging
 - [ ] Verified: integration & unit tests green
 
