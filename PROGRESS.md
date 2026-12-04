@@ -6,7 +6,7 @@
 ## Resource & Credit Budget
 
 - **Mel credit budget (DarwinPool only):** `2,000` credits max
-- **Credits spent so far:** `~565.3 / 2,000` (Phase 1: `79.3`; Phase 2: `<= 70`; Phase 3A: `151`; Phase 3B: `136`; Phase 4A: `129`)
+- **Credits spent so far:** `~759.5 / 2,000` (Phase 1: `79.3`; Phase 2: `<= 70`; Phase 3A: `151`; Phase 3B: `136`; Phase 4A: `129`; Phase 4B: `104 + 65.2 + <=25`)
 - **Active DarwinPool background PIDs:** none
 - **Assigned DarwinPool ports:**
   - Web app: `3410`
@@ -23,8 +23,8 @@
 | 1 | Monorepo scaffold, `.gitignore`, `.env.example`, CI | 79.3 | 79.3 | Done & verified |
 | 2 | Wallet & account generation script + `MORNING_TODO.md` | <=70 | ~149.3 | Done & verified (30 tests green) |
 | 3 | Contracts (`DarwinFeeHook`, `QuoteVerifier`, `FleetController`, `StrategyShareToken`, `SpeciationLauncher`) + tests | 287 | ~436.3 | Done & verified (3A: 151, 3B: 136; 40/40 Foundry + Sepolia fork green) |
-| 4 | Shared packages (`shared`, `hedera`, `ens`, `uniswap`) | 129 | ~565.3 | 4A (`shared` + `hedera`) done & verified (63/63 Vitest green); 4B (`ens` + `uniswap`) starting |
-| 5 | Agent runtime + 3 genomes + x402 gateway + HCS + SaucerSwap hedging | 0 | 0 | Pending |
+| 4 | Shared packages (`shared`, `hedera`, `ens`, `uniswap`) | ~323.2 | ~759.5 | Done & verified (255/255 Vitest green; caught & fixed ERC-7930 bug) |
+| 5 | Agent runtime + 3 genomes + x402 gateway + HCS + SaucerSwap hedging | 0 | ~759.5 | 5A (`genomes` + `runtime` + hedging) starting |
 | 6 | EvolutionEngine (prune + speciate + CCA launch) | 0 | 0 | Pending |
 | 7 | Indexer + Next.js web app (all §8 pages) + Playwright | 0 | 0 | Pending |
 | 8 | `packages/client` (npm + MCP), `backtest/`, SPEC §9 docs | 0 | 0 | Pending |
@@ -72,9 +72,9 @@
 ### Phase 4: Shared Packages (SPEC §2, §4, §5, §6)
 - [x] `packages/shared` — EIP-712 RiskQuote (416-byte canonical hookData), genome schema, all 4 HCS schemas, `test` & builder-excluding P&L scorer, verified constants (11 tests green)
 - [x] `packages/hedera` — `@hashgraph/sdk`, `hedera-agent-kit`, `@hashgraphonline/standards-sdk` HCS-14, ERC-8004 EVM client, accounts/sweep, HCS ledger, Mirror Node client (22 tests green)
-- [ ] `packages/ens` — ENSv2 client: `fleet.darwinpool.eth` subregistry, agent subnames, EAC role grant/revoke/delegate, ENSIP-25/26/28 (signed consent)/31 records + custom `darwinpool.*` records + verification helpers, mainnet sync, unit tests
-- [ ] `packages/uniswap` — v4 pool & `DarwinFeeHook` client, Uniswap API client (LP rebalance & treasury swaps), CCA client, unit tests
-- [ ] Verified: `pnpm -r --workspace-concurrency=2 build && pnpm -r --workspace-concurrency=2 test` green (Phase 4A: 63/63 green)
+- [x] `packages/ens` — ENSv2 client: `fleet.darwinpool.eth` subregistry, EAC role bitmaps (`EACBaseRolesLib`), ERC-7930, ENSIP-25/26/28 (signed consent + EIP-1271)/31 + `darwinpool.*` records, live verification matrix, mainnet sync, mirror relayer (96 tests green)
+- [x] `packages/uniswap` — `DarwinHookClient` (Universal Router v4 `hookData` + event decoding), `UniswapApiClient` (official Trading API + treasury bounds), `CcaClient` (`SpeciationLauncher` + `StrategyShareToken` + CCA v1.1.0) (96 tests green)
+- [x] Verified: `pnpm -r --workspace-concurrency=2 build && typecheck && pnpm test` — 255/255 Vitest tests green
 
 ### Phase 5: Agent Runtime, Genomes, x402 Gateway & Hedging (SPEC §3, §4)
 - [ ] `agents/genomes` — starting genomes: `momentum-01`, `meanrev-02`, `naive-03` with distinct pricing models, LLM cadence, feature weights, spending policies, risk appetites
