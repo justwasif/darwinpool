@@ -2,7 +2,8 @@ import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from 'node:
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { PrivateKey } from '@hashgraph/sdk';
-import { generatePrivateKey, privateKeyToAccount, type Address, type Hex } from 'viem/accounts';
+import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
+import type { Address, Hex } from 'viem';
 import { z } from 'zod';
 
 const HexKeySchema = z.string().regex(/^0x[\da-f]{64}$/i);
@@ -31,7 +32,7 @@ export class AgentKeystore {
   readonly path: string;
   private readonly secret: string;
 
-  constructor(path = process.env.AGENT_KEYSTORE_PATH ?? 'keys/agents.keystore.json', secret = process.env.KEYSTORE_PASS ?? process.env.AGENT_KEYSTORE_SECRET ?? '') {
+  constructor(path = process.env.AGENT_KEYSTORE_PATH ?? 'keys/agents.keystore.json', secret = process.env.AGENT_KEYSTORE_PASSWORD ?? process.env.AGENT_KEYSTORE_SECRET ?? '') {
     if (!path.trim()) throw new Error('Keystore path is required');
     if (secret.length < 8) throw new Error('Keystore secret must be at least 8 characters');
     this.path = path;
