@@ -29,21 +29,29 @@ You are the **orchestrator and checker** for building **DarwinPool** overnight. 
 - Prefix any Docker containers, volumes or databases with `darwinpool-`.
 - Don't change global settings shared with the other project: global npm/pnpm config, global git config, `~/.foundry`, shell profiles, system packages.
 
+**The other project is "Ashen Spire"** (a Godot game, built by a second Mel desktop instance). These are **off-limits**: never read-write, kill, click, or reuse them:
+- Folders: `~/mel-projects/mel_desktop_build/` (including `ashen-spire/` and `recordings/`), `~/mel-week-nov30/rec-kit/`.
+- **Display `:77`** (a hidden Xvfb screen). Don't use it and don't touch any window or process on `DISPLAY=:77`. Ashen Spire's Mel window lives there. **Only approve permission prompts in DarwinPool's own Mel window**, never the one on `:77` (it has its own auto-approver).
+- Processes: Xvfb, Blender, Blockbench, Godot, `approver.sh`, `watchdog-build.sh`, `xrec.mjs`, and the second Mel instance.
+- Ports: `3000` (Blockbench MCP), `9876` (Blender MCP), `9222` (Firefox remote debugging), `9333` (recorder), and the Godot MCP bridge on a random port around `22683`.
+- Config: `~/.mel/mcp.json` (and its backup), `~/.config/blender/`, `~/.config/Blockbench/`, `~/.local/bin/blender-mcp-start`. Don't add or remove Mel MCP servers.
+- **Shared Mel credits:** both projects use the same Mel account. DarwinPool's 2,000-credit limit is for DarwinPool only. Never spend more, because the rest belongs to Ashen Spire.
+
 ### Keep memory and CPU low: the laptop must not freeze
 
-The laptop has **15 GB RAM and 12 CPU threads**, shared with the other Mel project and the desktop.
-- **Check `free -h` before starting anything heavy.** If available memory is **under 3 GB**, don't start anything new. Wait, or stop a DarwinPool process you started.
+The laptop has **15 GB RAM and 12 CPU threads**, shared with the desktop and the Ashen Spire build. **Ashen Spire alone uses 6–10 GB at its peak**, and its watchdog freezes its own apps when free memory drops below 2 GB. So RAM is the real risk. **Keep DarwinPool's total use under about 3 GB.**
+- **Check `free -h` before starting anything heavy.** If available memory is **under 4 GB**, don't start anything new. Wait, or stop a DarwinPool process you started. If it falls **below 3 GB**, stop DarwinPool's own heavy processes right away.
 - **Run only one heavy process at a time.** Never run the Hedera local node, anvil fork, `next dev`, Playwright and `forge test` all at once. Start what the current task needs, and stop it when the task is done.
 - Limit parallelism:
   - `forge test --jobs 4` (or `FOUNDRY_JOBS=4`)
   - `pnpm -r --workspace-concurrency=2`
   - Playwright `--workers=1`
-  - `NODE_OPTIONS=--max-old-space-size=2048`
+  - `NODE_OPTIONS=--max-old-space-size=1536`
   - Builds one package at a time, if needed
 - For the Hedera local network, prefer testnet. Run the local node (Docker, which is heavy) only if really needed, with memory limits, and stop it afterwards.
 - No dev servers left running in the background, and no file watchers or `--watch` modes left running when not in use.
 - Don't run `next build` and the Foundry fork tests at the same time.
-- If the system becomes slow or memory drops below 2 GB: stop DarwinPool's own processes first, wait, then continue with less parallelism.
+- If the system becomes slow: stop DarwinPool's own processes first, wait, then continue with less parallelism. Never stop the other project's processes to free memory.
 
 ## 2. Your loop for every task
 
