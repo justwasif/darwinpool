@@ -362,7 +362,7 @@ export default function BuyQuotePage() {
 
           {!quoteState && (
             <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-8 text-center font-mono text-xs text-slate-500">
-              Click &quot;Step 1: Inspect HTTP 402 Requirements&quot; to query the live x402 Gateway on port 3411.
+              Click &quot;Step 1: Inspect HTTP 402 Requirements&quot; to query the live x402 Gateway.
             </div>
           )}
 
