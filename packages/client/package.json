@@ -1,13 +1,40 @@
 {
   "name": "@darwinpool/client",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
+  "description": "DarwinPool SDK and MCP server: pay-per-quote x402 risk quotes for Uniswap v4 DarwinFeeHook",
+  "license": "MIT",
   "type": "module",
-  "exports": "./dist/index.js",
+  "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./mcp": {
+      "types": "./dist/mcp.d.ts",
+      "import": "./dist/mcp.js"
+    }
+  },
+  "bin": {
+    "darwinpool-mcp": "./dist/mcp.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --config ../../vitest.config.ts --project client --passWithNoTests"
+  },
+  "dependencies": {
+    "@darwinpool/shared": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "viem": "2.58.10",
+    "zod": "4.6.7"
   }
 }

@@ -8,6 +8,12 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "replay": "tsc -p tsconfig.json && node dist/cli.js",
     "test": "vitest run --config ../vitest.config.ts --project backtest --passWithNoTests"
+  },
+  "dependencies": {
+    "@darwinpool/shared": "workspace:*",
+    "viem": "2.58.10",
+    "zod": "4.6.7"
   }
 }
