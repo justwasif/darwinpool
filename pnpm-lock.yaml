@@ -27,7 +27,32 @@ importers:
         specifier: 4.0.18
         version: 4.0.18(@opentelemetry/api@1.9.0)(@types/node@22.19.7)(terser@5.51.4)(tsx@4.23.15)
 
-  agents/evolution: {}
+  agents/evolution:
+    dependencies:
+      '@darwinpool/ens':
+        specifier: workspace:*
+        version: link:../../packages/ens
+      '@darwinpool/hedera':
+        specifier: workspace:*
+        version: link:../../packages/hedera
+      '@darwinpool/runtime':
+        specifier: workspace:*
+        version: link:../runtime
+      '@darwinpool/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      '@darwinpool/uniswap':
+        specifier: workspace:*
+        version: link:../../packages/uniswap
+      '@hashgraph/sdk':
+        specifier: 2.80.0
+        version: 2.80.0(bn.js@5.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(bufferutil@4.2.0)(react@18.3.1)(utf-8-validate@5.0.10))
+      viem:
+        specifier: 2.58.10
+        version: 2.58.10(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@4.6.7)
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   agents/genomes:
     dependencies:

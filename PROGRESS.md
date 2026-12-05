@@ -6,7 +6,7 @@
 ## Resource & Credit Budget
 
 - **Mel credit budget (DarwinPool only):** `2,000` credits max
-- **Credits spent so far:** `~1,153 / 2,000` (Phase 1: `79.3`; Phase 2: `<= 70`; Phase 3: `287`; Phase 4: `~323.2`; Phase 5A: `~247`; Phase 5B: `86.5 + <=60`)
+- **Credits spent so far:** `~1,403.5 / 2,000` (Phase 1: `79.3`; Phase 2: `<= 70`; Phase 3: `287`; Phase 4: `~323.2`; Phase 5: `~393.5`; Phase 6: `108 + 47.5 + <=95`)
 - **Active DarwinPool background PIDs:** none
 - **Assigned DarwinPool ports:**
   - Web app: `3410`
@@ -25,8 +25,8 @@
 | 3 | Contracts (`DarwinFeeHook`, `QuoteVerifier`, `FleetController`, `StrategyShareToken`, `SpeciationLauncher`) + tests | 287 | ~436.3 | Done & verified (3A: 151, 3B: 136; 40/40 Foundry + Sepolia fork green) |
 | 4 | Shared packages (`shared`, `hedera`, `ens`, `uniswap`) | ~323.2 | ~759.5 | Done & verified (255/255 Vitest green; caught & fixed ERC-7930 bug) |
 | 5 | Agent runtime + 3 genomes + x402 gateway + HCS + SaucerSwap hedging | ~393.5 | ~1,153 | Done & verified (306/306 Vitest green) |
-| 6 | EvolutionEngine (prune + speciate + CCA launch) | 0 | ~1,153 | Starting |
-| 7 | Indexer + Next.js web app (all §8 pages) + Playwright | 0 | 0 | Pending |
+| 6 | EvolutionEngine (prune + speciate + CCA launch) | ~250.5 | ~1,403.5 | Done & verified (315/315 Vitest green) |
+| 7 | Indexer + Next.js web app (all §8 pages) + Playwright | 0 | ~1,403.5 | 7A (`services/indexer`) starting |
 | 8 | `packages/client` (npm + MCP), `backtest/`, SPEC §9 docs | 0 | 0 | Pending |
 | 9 | Testnet/mainnet deployment + real epoch execution | 0 | 0 | Pending |
 
@@ -84,12 +84,12 @@
 - [x] Verified: `pnpm -r --workspace-concurrency=2 build && typecheck && pnpm test` — 306/306 Vitest tests green
 
 ### Phase 6: EvolutionEngine (SPEC §7)
-- [ ] `agents/evolution` — configurable epoch length (10m demo / 24h live), HCS-only `PNL_LEDGER` scoring excluding `test` traffic (`netMargin`, reputation, quote accuracy)
-- [ ] Prune workflow: revoke EAC roles, set `darwinpool.status=pruned`, remove hook signer, sweep remaining balance to treasury
-- [ ] Speciate workflow: Gaussian genome mutation + occasional model/strategy swap, create Hedera account, mint ENS subname + delegated EAC roles, register ERC-8004 + HCS-14, launch `SpeciationLauncher` / CCA
-- [ ] Idempotent & crash-resumable state machine logging every step to HCS `EVOLUTION` topic
-- [ ] Admin-protected manual "Close Epoch" trigger
-- [ ] Verified: full lifecycle & crash-resume tests green
+- [x] `agents/evolution` — configurable epoch length (600s demo / 86400s live), HCS-only `PNL_LEDGER` scoring excluding `test` traffic & builder counterparties (`netMargin`, reputation, quote accuracy)
+- [x] Prune workflow: revoke EAC roles, set `darwinpool.status=pruned`, remove hook signer, sweep remaining balance to treasury
+- [x] Speciate workflow: Gaussian genome mutation + occasional model swap, create Hedera account, mint ENS subname + parent->child delegated EAC roles, register ERC-8004 + HCS-14, launch `SpeciationLauncher` / CCA
+- [x] Idempotent & crash-resumable checkpoint state store (`EpochCheckpointStore`) logging every step to HCS `EVOLUTION` topic
+- [x] Admin-protected manual "Close Epoch" trigger (`timingSafeEqual` + concurrency mutex)
+- [x] Verified: full lifecycle & crash-resume tests green (315/315 Vitest green)
 
 ### Phase 7: Indexer & Web App (SPEC §8)
 - [ ] `services/indexer` — ingests HCS (`PNL_LEDGER`, `DECISIONS`, `REPUTATION`, `EVOLUTION`), Hedera Mirror Node, and EVM/ENS events into Postgres (`darwinpool-` prefixed) with REST API on port `3412`
