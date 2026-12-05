@@ -32,7 +32,12 @@ Update this table whenever a component changes; record verification in PROGRESS.
 | packages/shared/src/*, packages/shared/test/* | Mel AI implementation and tests | Phase 4A strict schemas, Solidity-compatible quote encoding, canonical genome hashing and exclusion-based epoch accounting |
 | packages/hedera/src/*, packages/hedera/test/*, package manifests and TypeScript configurations, pnpm-lock.yaml | Mel AI implementation and dependency integration | Phase 4A real SDK/RPC integrations; automated transport-mocked tests, no funded transactions |
 | docs/ADDRESSES.md | Mel AI provenance checks | Phase 4A official GitHub deployment tables and live Hedera Mirror Node contract records |
-| Remaining Phases 4B–9 | Pending | No deployed DarwinPool contracts, live agents or revenue claims |
+| Phases 4B–7: agents/*, services/*, apps/web, packages/client and MCP | Mel AI implementation; Antigravity review | Agent runtimes, services, dashboard and client; covered by the 338 Vitest and 6 Playwright tests |
+| Phase 8A: backtest/* and backtest/results/* | Mel AI implementation; Antigravity verification | Replay of 2,530 real mainnet swaps via viem getLogs; results are historical, not live |
+| Phase 8B: README.md, FEEDBACK.md, docs/ARCHITECTURE.md, ECONOMICS.md, SECURITY.md, DEMO.md, AI_DISCLOSURE.md | Mel AI drafting; Antigravity orchestration and verification | Submission documentation; DEMO.md voiceover must be human |
+| Phase 9 | Pending | Final submission steps; no audit or mainnet operation claimed |
+
+Summary: code was built by Mel (AI), orchestrated and verified by Antigravity (AI), from a specification and prompts written with AI. Verified suite across phases: 40 Foundry + 338 Vitest + 6 Playwright = 384 passing tests (local results, not a CI run).
 
 ## Verification boundaries
 
