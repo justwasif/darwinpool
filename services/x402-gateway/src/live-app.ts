@@ -50,7 +50,69 @@ async function verifyOnMirror(txId: string, payTo: string): Promise<boolean> {
   return false;
 }
 
-export function buildDataApp(payTo: string): Hono {
+const ETH_HOURLY_CHART_URL = 'https://coins.llama.fi/chart/coingecko:ethereum?span=25&period=1h';
+
+export interface MarketSignal {
+  volatilityBoost: number;
+  liquidationRiskScore: number;
+  inputs: {
+    source: string;
+    samples: number;
+    realizedVol24h: number;
+    realizedVol6h: number;
+    drawdownFrom24hHigh: number;
+    lastPrice: number;
+    lastPriceTs: number;
+  };
+}
+
+/** Realised volatility: root mean square of the log returns (drift counts as movement). */
+function realizedVol(returns: number[]): number {
+  if (returns.length === 0) return 0;
+  return Math.sqrt(returns.reduce((a, r) => a + r * r, 0) / returns.length);
+}
+
+/**
+ * Computes the market-data signal from live public ETH/USD hourly prices (DefiLlama).
+ * - volatilityBoost: how much the last 6h hourly volatility exceeds the 24h level (regime shift).
+ * - liquidationRiskScore: drawdown from the 24h high plus realised volatility, scaled to 0..1.
+ */
+export async function computeMarketSignal(fetcher: typeof fetch = fetch): Promise<MarketSignal> {
+  const res = await fetcher(ETH_HOURLY_CHART_URL, { signal: AbortSignal.timeout(10_000) });
+  if (!res.ok) throw new Error(`price history HTTP ${res.status}`);
+  const body = (await res.json()) as { coins?: Record<string, { prices?: Array<{ timestamp: number; price: number }> }> };
+  const prices = (body.coins?.['coingecko:ethereum']?.prices ?? [])
+    .filter((p) => typeof p.price === 'number' && p.price > 0)
+    .sort((a, b) => a.timestamp - b.timestamp);
+  if (prices.length < 8) throw new Error(`not enough price history (${prices.length} points)`);
+  const returns = prices.slice(1).map((p, i) => Math.log(p.price / (prices[i] as { price: number }).price));
+  const vol24h = realizedVol(returns);
+  const vol6h = realizedVol(returns.slice(-6));
+  const last = prices[prices.length - 1] as { timestamp: number; price: number };
+  const high = Math.max(...prices.map((p) => p.price));
+  const drawdown = Math.max(0, (high - last.price) / high);
+  const round = (x: number): number => Number(x.toFixed(6));
+  return {
+    volatilityBoost: round(Math.min(0.05, Math.max(0, vol6h - vol24h))),
+    liquidationRiskScore: Number(Math.min(1, (drawdown / 0.15) * 0.6 + (vol24h / 0.03) * 0.4).toFixed(4)),
+    inputs: {
+      source: ETH_HOURLY_CHART_URL,
+      samples: prices.length,
+      realizedVol24h: round(vol24h),
+      realizedVol6h: round(vol6h),
+      drawdownFrom24hHigh: round(drawdown),
+      lastPrice: Number(last.price.toFixed(4)),
+      lastPriceTs: last.timestamp,
+    },
+  };
+}
+
+/**
+ * The fleet's own paid market-data product, sold to outside agents over x402.
+ * DarwinPool's agents never buy from it: its payTo is the fleet treasury, which is on
+ * the agents' builder-controlled refusal list (a builder-run seller is not a real cost).
+ */
+export function buildDataApp(payTo: string, fetcher: typeof fetch = fetch): Hono {
   const seen = new Set<string>();
   const app = new Hono();
   app.get('/health', (c) => c.json({ status: 'ok', service: 'darwinpool-x402-data' }));
@@ -65,7 +127,7 @@ export function buildDataApp(payTo: string): Hono {
             maxAmountRequired: '100',
             asset: USDC,
             payTo,
-            description: 'DarwinPool live market microstructure signal (0.0001 USDC)',
+            description: 'DarwinPool ETH volatility-regime and drawdown risk signal (0.0001 USDC)',
             extra: { decimals: 6 },
           },
         ],
@@ -85,10 +147,16 @@ export function buildDataApp(payTo: string): Hono {
     if (seen.has(payment.txId)) return c.json({ error: 'duplicate payment' }, 402);
     if (!(await verifyOnMirror(payment.txId, payTo))) return c.json({ error: 'payment not verified' }, 402);
     seen.add(payment.txId);
+    let signal: MarketSignal;
+    try {
+      signal = await computeMarketSignal(fetcher);
+    } catch (err) {
+      seen.delete(payment.txId); // let the buyer retry with the same payment
+      return c.json({ error: 'market data source unavailable', detail: (err as Error).message }, 503);
+    }
     return c.json({
       pool: c.req.query('pool') ?? null,
-      volatilityBoost: 0.004,
-      liquidationRiskScore: 0.18,
+      ...signal,
       verifiedTxId: payment.txId,
       ts: Date.now(),
     });
@@ -151,8 +219,11 @@ async function hermesAwareFetcher(input: RequestInfo | URL, init?: RequestInit):
 }
 
 export interface LiveGatewayOptions {
-  /** Where agents buy their paid market-data input (x402). */
-  dataUrl: string;
+  /**
+   * A third-party x402 data seller the agents buy from (X402_DATA_URL). Unset means the
+   * agents buy no paid data and price from free public inputs only.
+   */
+  dataUrl?: string | undefined;
   /** Public base URL of the gateway (used in x402 resource URLs and agent cards). */
   baseUrl?: string | undefined;
   gatewayPort?: number | undefined;
@@ -230,6 +301,13 @@ export async function createLiveGateway(env: LiveEnv, options: LiveGatewayOption
   const newsFeed = new NewsFeedClient({ apiKey: req('TAVILY_API_KEY') });
   const domain = riskQuoteDomain(11155111, req('DARWIN_FEE_HOOK_ADDRESS') as Address);
   const builderControlledAddresses = parseBuilderAddressesEnv(env.BUILDER_CONTROLLED_ADDRESSES);
+  // Agents refuse to pay any seller whose payTo is a builder-controlled account: the
+  // treasury, the operator, the fleet's own agents, and anything listed in the env.
+  const agentAccountIds = STARTING_GENOMES.map((g) => req(`${prefixes[g.id] as string}_HEDERA_ACCOUNT_ID`));
+  const refusedSellers = [
+    ...new Set([treasury, req('HEDERA_OPERATOR_ACCOUNT_ID'), ...agentAccountIds, ...builderControlledAddresses]),
+  ];
+  const dataUrl = options.dataUrl?.trim() || undefined;
 
   const agentClients = [] as ReturnType<typeof HederaClientFactory.create>[];
   const runtimes = new Map<string, AgentRuntime>();
@@ -258,9 +336,9 @@ export async function createLiveGateway(env: LiveEnv, options: LiveGatewayOption
         poolStateFeed,
         newsFeed,
         x402Options: {
-          dataUrl: options.dataUrl,
+          dataUrl,
           geminiApiKey: env.GEMINI_API_KEY,
-          builderAddresses: [],
+          builderAddresses: refusedSellers,
         },
         epochId: 'epoch-0',
         trafficSource: 'test',
