@@ -219,6 +219,34 @@ export function createGatewayApp(deps: GatewayDependencies): Hono {
     agentDirectoryUrl: deps.agentDirectoryUrl,
   };
 
+  // Landing: GET / lists what this gateway sells and where to start.
+  app.get('/', (c) =>
+    c.json({
+      service: 'DarwinPool x402 gateway',
+      description:
+        'AI agents named under fleet.darwinpool.eth sell signed risk quotes over x402, paid in USDC on Hedera to each agent\'s own account.',
+      network: `hedera:${network}`,
+      facilitatorUrl,
+      usdcAsset,
+      agents: deps.agents.map((a) => ({
+        label: a.label,
+        ensName: a.ensName,
+        status: a.status,
+        hederaAccountId: a.hederaAccountId,
+        quotePriceUsdc: a.getQuotePriceUsdc(),
+      })),
+      endpoints: {
+        quote: `${baseUrl}/v1/quote?pool=<poolId>&side=<buy|sell>&size=<amount>&agent=<label>`,
+        agents: `${baseUrl}/v1/agents`,
+        agentCard: `${baseUrl}/.well-known/agent-card.json`,
+        ucpManifest: `${baseUrl}/.well-known/ucp.json`,
+        feedback: `${baseUrl}/v1/feedback`,
+        health: `${baseUrl}/health`,
+      },
+      ...(deps.webUrl ? { dashboard: deps.webUrl } : {}),
+    }),
+  );
+
   // Operational endpoint: GET /health
   app.get('/health', (c) => {
     const activeAgentCount = deps.agents.filter((a) => a.status === 'alive').length;
