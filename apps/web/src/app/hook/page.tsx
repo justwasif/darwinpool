@@ -7,9 +7,9 @@ import type { FleetAgent, HookEventRecord, HookSimulateResponse } from '@/lib/ty
 type Scenario = 'fresh' | 'no_hook_data' | 'pruned';
 
 const MODES: Array<{ id: Scenario; title: string; blurb: string }> = [
-  { id: 'fresh', title: 'Fresh Signed Quote', blurb: 'Valid agent quote in hookData → QuoteApplied' },
+  { id: 'fresh', title: 'Fresh Signed Quote', blurb: "Quote signed with the agent's registered signer → QuoteApplied" },
   { id: 'no_hook_data', title: 'No HookData', blurb: 'Empty hookData → conservative default fee' },
-  { id: 'pruned', title: 'Pruned Agent Quote', blurb: 'Quote from a pruned agent → QuoteRejected' },
+  { id: 'pruned', title: 'Revoked / Pruned Signer', blurb: 'Same quote from a signer the fleet no longer recognises → QuoteRejected' },
 ];
 
 function pips(bps: number): string {
@@ -89,7 +89,7 @@ export default function HookPlaygroundPage() {
       <div>
         <h1 className="font-mono text-xl font-bold text-white">Hook Playground</h1>
         <p className="text-sm text-slate-400">
-          DarwinFeeHook swap simulator (SPEC §8.4). Results come from /api/hook/simulate and live Indexer data.
+          Every result is the deployed DarwinFeeHook's own answer: beforeSwap is simulated on Sepolia as the Uniswap v4 PoolManager, on the real flagship pool.
         </p>
       </div>
 
