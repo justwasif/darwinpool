@@ -367,6 +367,7 @@ export async function createLiveGateway(env: LiveEnv, options: LiveGatewayOption
   const gatewayApp = createGatewayApp({
     port: options.gatewayPort,
     baseUrl: options.baseUrl,
+    webUrl: env.WEB_URL ?? env.NEXT_PUBLIC_WEB_URL ?? 'https://darwinpool.vercel.app',
     network: 'testnet',
     facilitatorUrl: 'https://api.testnet.blocky402.com',
     builderControlledAddresses,
