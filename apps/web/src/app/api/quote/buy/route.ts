@@ -38,7 +38,10 @@ export async function POST(request: Request): Promise<NextResponse<QuoteBuyRespo
 
   const action = body.action ?? 'inspect';
   const pool = (body.pool ?? '').trim();
-  const side = (body.side ?? 'zeroForOne').trim();
+  // The gateway takes side=buy|sell; the UI speaks Uniswap swap direction.
+  // zeroForOne sells token0 (ETH) for token1 (USDC); oneForZero buys token0.
+  const rawSide = (body.side ?? 'zeroForOne').trim();
+  const side = rawSide === 'zeroForOne' ? 'sell' : rawSide === 'oneForZero' ? 'buy' : rawSide;
   const size = (body.size ?? '1.0').trim();
   const agent = (body.agent ?? '').trim();
   const mode: 'external' | 'test' = body.mode === 'test' ? 'test' : 'external';
