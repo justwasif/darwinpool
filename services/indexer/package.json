@@ -6,8 +6,18 @@
   "exports": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && cp src/schema.sql dist/schema.sql",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/server.js",
     "test": "vitest run --config ../../vitest.config.ts --project indexer --passWithNoTests"
+  },
+  "dependencies": {
+    "@darwinpool/shared": "workspace:*",
+    "@hono/node-server": "1.14.1",
+    "@types/pg": "^8.11.11",
+    "hono": "4.7.4",
+    "pg": "^8.13.3",
+    "viem": "2.58.10",
+    "zod": "4.6.7"
   }
 }
