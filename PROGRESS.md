@@ -6,7 +6,7 @@
 ## Resource & Credit Budget
 
 - **Mel credit budget (DarwinPool only):** `2,000` credits max
-- **Credits spent so far:** `~1,403.5 / 2,000` (Phase 1: `79.3`; Phase 2: `<= 70`; Phase 3: `287`; Phase 4: `~323.2`; Phase 5: `~393.5`; Phase 6: `108 + 47.5 + <=95`)
+- **Credits spent so far:** `~1,493.5 / 2,000` (Phase 1: `79.3`; Phase 2: `<= 70`; Phase 3: `287`; Phase 4: `~323.2`; Phase 5: `~393.5`; Phase 6: `~250.5`; Phase 7A: `90`)
 - **Active DarwinPool background PIDs:** none
 - **Assigned DarwinPool ports:**
   - Web app: `3410`
@@ -26,7 +26,7 @@
 | 4 | Shared packages (`shared`, `hedera`, `ens`, `uniswap`) | ~323.2 | ~759.5 | Done & verified (255/255 Vitest green; caught & fixed ERC-7930 bug) |
 | 5 | Agent runtime + 3 genomes + x402 gateway + HCS + SaucerSwap hedging | ~393.5 | ~1,153 | Done & verified (306/306 Vitest green) |
 | 6 | EvolutionEngine (prune + speciate + CCA launch) | ~250.5 | ~1,403.5 | Done & verified (315/315 Vitest green) |
-| 7 | Indexer + Next.js web app (all §8 pages) + Playwright | 0 | ~1,403.5 | 7A (`services/indexer`) starting |
+| 7 | Indexer + Next.js web app (all §8 pages) + Playwright | 90 | ~1,493.5 | 7A (`services/indexer`) done & verified (329/329 Vitest green); 7B (`apps/web`) starting |
 | 8 | `packages/client` (npm + MCP), `backtest/`, SPEC §9 docs | 0 | 0 | Pending |
 | 9 | Testnet/mainnet deployment + real epoch execution | 0 | 0 | Pending |
 
@@ -92,7 +92,7 @@
 - [x] Verified: full lifecycle & crash-resume tests green (315/315 Vitest green)
 
 ### Phase 7: Indexer & Web App (SPEC §8)
-- [ ] `services/indexer` — ingests HCS (`PNL_LEDGER`, `DECISIONS`, `REPUTATION`, `EVOLUTION`), Hedera Mirror Node, and EVM/ENS events into Postgres (`darwinpool-` prefixed) with REST API on port `3412`
+- [x] `services/indexer` — Postgres (`darwinpool_*`) schema + `PostgresIndexerStore`, live HCS Mirror Node & EVM/ENS event ingestors, REST API on port `3412` strictly excluding `test` & builder revenue from judge P&L (14 tests green; 329/329 Vitest total)
 - [ ] `apps/web` — Next.js + Tailwind on port `3410`, zero hard-coded demo values:
   - [ ] Fleet Tree page (live ENSv2 subtree, alive/pruned/generations, live RPC record resolution, ENSIP-25/26/28/31 pass/fail checks)
   - [ ] Agent page (live HCS P&L, HashScan links, decision log, genome, reputation, hook rebates, human guardrail approval UI)
