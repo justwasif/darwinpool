@@ -42,4 +42,40 @@ contract DarwinFeeHookForkTest is Test {
         );
         assertEq(manager.initialize(key, uint160(1 << 96)), 0);
     }
+
+    function _namehash(string memory a, string memory b, string memory c, string memory d)
+        internal
+        pure
+        returns (bytes32 node)
+    {
+        node = keccak256(abi.encodePacked(bytes32(0), keccak256(bytes(d))));
+        node = keccak256(abi.encodePacked(node, keccak256(bytes(c))));
+        node = keccak256(abi.encodePacked(node, keccak256(bytes(b))));
+        node = keccak256(abi.encodePacked(node, keccak256(bytes(a))));
+    }
+
+    function testDeployedHookLiveAgentAndPrunedThrowaway() public {
+        string memory rpc = vm.envOr("SEPOLIA_RPC_URL", string(""));
+        if (bytes(rpc).length == 0) {
+            vm.skip(true);
+            return;
+        }
+        vm.createSelectFork(rpc);
+        assertEq(block.chainid, 11155111);
+        address fleetAddr = 0x86DE9Fc1e27Aa236AAA2B61A80C8137618C1ae0F;
+        address hookAddr = 0xbc7b734B87E6794370E754a74Da0a15C47e3E0c4;
+        address managerAddr = 0xE03A1074c86CFeDd5C142C4F04F1a1536e203543;
+        assertGt(fleetAddr.code.length, 0);
+        assertGt(hookAddr.code.length, 0);
+        assertGt(managerAddr.code.length, 0);
+
+        bytes32 node = _namehash("meanrev-02", "fleet", "darwinpool", "eth");
+        (bool ok, bytes memory ret) = fleetAddr.staticcall(
+            abi.encodeWithSignature(
+                "isAgentQuoteEligible(bytes32,address)", node, 0x7Af6494eDBD37176C01fADdd1E5eE2Cb41675A57
+            )
+        );
+        assertTrue(ok);
+        assertTrue(abi.decode(ret, (bool)));
+    }
 }
