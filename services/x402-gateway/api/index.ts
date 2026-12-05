@@ -1,7 +1,7 @@
 // Vercel serverless entry for the hosted x402 gateway (https://darwinpool-gateway.vercel.app).
 // Mounts the same live Hedera-testnet gateway that `src/live.ts` runs locally, plus the
-// paid market-data endpoint under /data, so judges and other teams' agents can buy quotes
-// without anything running on the builder's laptop.
+// fleet's paid market-data endpoint under /data (sold to outside agents, never bought by
+// our own), so judges and other teams' agents can buy without the builder's laptop.
 import { handle } from '@hono/node-server/vercel';
 import { Hono } from 'hono';
 import { createLiveGateway, type LiveGateway } from '../dist/live-app.js';
@@ -15,7 +15,8 @@ let live: Promise<LiveGateway> | undefined;
 function getLive(): Promise<LiveGateway> {
   live ??= createLiveGateway(process.env, {
     baseUrl,
-    dataUrl: `${baseUrl}/data/v1/market-data`,
+    // Agents buy data only from a third-party x402 seller; never from this service's own /data.
+    dataUrl: process.env.X402_DATA_URL,
     keystorePath: '/tmp/darwinpool-agents.keystore.json',
   }).catch((err: unknown) => {
     live = undefined; // retry on the next request instead of caching a failed boot

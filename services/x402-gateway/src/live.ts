@@ -14,7 +14,8 @@ async function main(): Promise<void> {
   const gatewayPort = Number(env.X402_GATEWAY_PORT ?? 3411);
 
   const live = await createLiveGateway(env, {
-    dataUrl: `http://127.0.0.1:${dataPort}/v1/market-data`,
+    // Only a third-party seller: the fleet's own data endpoint below is refused by the agents.
+    dataUrl: env.X402_DATA_URL,
     gatewayPort,
   });
   const { runtimes, poolId } = live;
