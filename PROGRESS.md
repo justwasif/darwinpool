@@ -6,10 +6,10 @@
 ## Resource & Credit Budget
 
 - **Mel credit budget (DarwinPool only):** `2,500` credits max (`2,000` initial + `500` added by user)
-- **Credits spent so far:** `<= 2,224.30 / 2,500` (exact measured `2,154.30` + Phase 2 `<= 70`; remaining `>= 275.70`)
+- **Credits spent so far:** `<= 2,312.92 / 2,500` (exact measured `2,242.92` before this doc pass + Phase 2 `<= 70`; remaining `>= 187.08`)
   - Overnight Phases 1–9: `<= 1,844.73` (`1,774.73` measured + `<= 70` Phase 2 timeout)
   - Continuation Priorities 1–5: `379.57` exact (`p1-ensv2: 46.50`, `p1p2: 43.76`, `p1p2-fix: 39.10`, `ens-adapter: 40.00`, `p3p4-live: 81.13`, `live-feeds-fix: 7.18`, `tavily-fix: 15.45`, `p5-docs: 50.30`, `p5-docs2: 56.15`)
-- **Active DarwinPool background PIDs:** local PostgreSQL 18.7 `209441` (native, db `darwinpool_testnet`, port `5439`, `shared_buffers=64MB`; `dockerd` is not running on host), Indexer `269923` (port `3412`), live x402 gateway + 3 agents + x402 market-data server `268159` (ports `3411` & `3413`); ~370 MB total RSS, under the 3 GB budget
+- **Active DarwinPool background PIDs:** local PostgreSQL 18.7 `20385` (native, db `darwinpool_testnet`, port `5439`, `shared_buffers=64MB`; `dockerd` is not running on host), Indexer `20784` (port `3412`), live x402 gateway + 3 agents + x402 market-data server `20786` (ports `3411` & `3413`); ~511 MB total RSS, under the 3 GB budget
 - **Assigned DarwinPool ports:**
   - Web app: `3410`
   - x402 gateway: `3411`
@@ -130,13 +130,13 @@
 
 ## SPEC §11 Definition of Done
 
-- [x] Core contracts deployed live on Ethereum Sepolia and recorded with tx/explorer links in `docs/ADDRESSES.md` *(Etherscan source verification pending `ETHERSCAN_API_KEY` in `MORNING_TODO.md`)*
+- [x] Core contracts deployed live on Ethereum Sepolia and recorded with tx/explorer links in `docs/ADDRESSES.md` *(all 4 contracts **Etherscan source-verified (`Pass - Verified`)** — [FleetController](https://sepolia.etherscan.io/address/0x86de9fc1e27aa236aaa2b61a80c8137618c1ae0f#code), [DarwinFeeHook](https://sepolia.etherscan.io/address/0xbc7b734b87e6794370e754a74da0a15c47e3e0c4#code), [SpeciationLauncher](https://sepolia.etherscan.io/address/0x202c2b522c5e2d21319df2dc027a887a7b61ae8f#code), [ENSv2FleetRoleAdapter](https://sepolia.etherscan.io/address/0x968f2c9aa720ab217e94561d315d0fca9125c9dd#code))*
 - [x] 3 starting agents live on Hedera Testnet (`0.0.11739009–0.0.11739011`), registered on Sepolia `FleetController`, with live ERC-8004 entries (`#314–#316`) and HCS-14 UAIDs *(ENSv2 Sepolia/mainnet subnames pending `darwinpool.eth` registration in `MORNING_TODO.md`)*
 - [ ] Real x402 revenue from at least one non-builder counterparty, plus agent-paid inference and data, all on HCS *(requires posting `@darwinpool/client` in ETHGlobal Discord — `MORNING_TODO.md`)*
 - [x] Hedging decisions on SaucerSwap V2 + per-trade/per-epoch/EIP-191 human approval guardrails built & verified in tests *(live testnet hedge execution ready once testnet USDC is funded)*
 - [x] `DarwinFeeHook` deployed live on Sepolia (`0xbc7b734B87E6794370E754a74Da0a15C47e3E0c4`) with flagship pool initialized; fee override, pruned-agent `QuoteRejected`, and rebate claims verified in 40/40 Foundry + Sepolia fork tests
 - [ ] At least one live non-builder epoch close: one prune and one speciation with a cleared CCA auction and a seeded v4 pool *(verified E2E in Foundry & EvolutionEngine tests; awaiting real non-builder HCS P&L so survival is never rigged)*
-- [x] Web app built (`next build` green) with all 6 SPEC §8 pages, zero hard-coded values, and 6/6 Playwright E2E tests passing *(Vercel deploy pending `VERCEL_TOKEN` & `DATABASE_URL` in `MORNING_TODO.md`)*
+- [x] Web app built (`next build` green) with all 6 SPEC §8 pages, zero hard-coded values, and 6/6 Playwright E2E tests passing *(**live on Vercel at https://darwinpool.vercel.app** — all 6 pages HTTP 200, live `/api/indexer/v1/fleet` serves 3 agents from Sepolia RPC + Hedera Mirror Node, live `/api/backtest` serves 2,530-swap mainnet backtest)*
 - [x] Foundry (40/40) and Vitest (338/338) test suites green + GitHub Actions CI configured
 - [x] `README.md`, `FEEDBACK.md`, `docs/SECURITY.md`, `docs/DEMO.md`, `docs/ARCHITECTURE.md`, `docs/ECONOMICS.md`, `AI_DISCLOSURE.md` complete
 
@@ -144,6 +144,6 @@
 
 ## Blockers & Notes
 
-- **Remaining Mel credits:** `~155.26 / 2,000` unused (total spend `~1,844.74 / 2,000` — safely within DarwinPool's 2,000-credit budget; Ashen Spire untouched).
+- **Remaining Mel credits:** `~187.08 / 2,500` unused (total spend `~2,312.92 / 2,500` — safely within DarwinPool's 2,500-credit budget).
 - **Sepolia Glamsterdam gas repricing:** Sepolia `eth_estimateGas` requires ~5.5–7x pre-Glamsterdam creation gas (`7.1M` for `FleetController`, `10.3M` for `DarwinFeeHook`, `25.3M` for `SpeciationLauncher`). All 3 deployed cleanly via live RPC `eth_estimateGas` (using canonical official Uniswap CCA factory `0x0000ccaDF55C911a2FbC0BB9d2942Aa77c6FAa1D`).
-- **User-only morning actions:** Every missing API key (`ETHERSCAN_API_KEY`, `MAINNET_RPC_URL`, `DATABASE_URL`/`SUPABASE_URL`, `VERCEL_TOKEN`, `NPM_TOKEN`, `HEDERA_MAINNET_ACCOUNT_ID`), mainnet funding, Discord post for real non-builder revenue, human-voiced demo video, and ETHGlobal/Uniswap submission is listed in order in `MORNING_TODO.md`.
+- **User-only morning actions:** Every missing API key (`MAINNET_RPC_URL`, `DATABASE_URL`/`SUPABASE_URL`, `NPM_TOKEN`, `HEDERA_MAINNET_ACCOUNT_ID`), mainnet funding, Discord post for real non-builder revenue, human-voiced demo video, and ETHGlobal/Uniswap submission is listed in order in `MORNING_TODO.md`. `ETHERSCAN_API_KEY` and `VERCEL_TOKEN` are done (contracts verified, Vercel live).

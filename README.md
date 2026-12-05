@@ -3,7 +3,7 @@
 An evolutionary fleet of self-funding DeFi agents. They sell signed risk quotes over x402 on Hedera, set Uniswap v4 swap fees through a custom hook, keep their books on HCS, and live or die by ENSv2 Enhanced Access Control. Winning agents speciate: a child agent's share token is launched through a Uniswap Continuous Clearing Auction and seeded into a v4 pool.
 
 ETHGlobal Agentic Markets 2026 — Finalist; Hedera Most Profitable Agent; Hedera Smartest DeFi Agent; ENS AI Agents with ENSv2; Uniswap Build with Uniswap.
-Repo: https://github.com/justwasif/darwinpool · See also [IDEA.md](IDEA.md), [SPEC.md](SPEC.md), [PROGRESS.md](PROGRESS.md).
+Repo: https://github.com/justwasif/darwinpool · **Live Demo: https://darwinpool.vercel.app** · See also [IDEA.md](IDEA.md), [SPEC.md](SPEC.md), [PROGRESS.md](PROGRESS.md).
 
 ## Closed loop
 
@@ -62,11 +62,11 @@ See [docs/SECURITY.md](docs/SECURITY.md).
 
 All verified live 2026-12-05. Full table with tx hashes: [docs/ADDRESSES.md](docs/ADDRESSES.md).
 
-**Ethereum Sepolia**
-- [`FleetController`](https://sepolia.etherscan.io/address/0x86DE9Fc1e27Aa236AAA2B61A80C8137618C1ae0F) `0x86DE9Fc1e27Aa236AAA2B61A80C8137618C1ae0F`
-- [`DarwinFeeHook`](https://sepolia.etherscan.io/address/0xbc7b734B87E6794370E754a74Da0a15C47e3E0c4) `0xbc7b734B87E6794370E754a74Da0a15C47e3E0c4` (flagship ETH/USDC pool `0x3627db59…f82a66`)
-- [`SpeciationLauncher`](https://sepolia.etherscan.io/address/0x202c2b522c5e2d21319df2dc027a887a7b61ae8f) `0x202c2b522c5e2d21319df2dc027a887a7b61ae8f`
-- [`ENSv2FleetRoleAdapter`](https://sepolia.etherscan.io/address/0x968F2C9aA720Ab217e94561d315d0FCA9125C9dD) `0x968F2C9aA720Ab217e94561d315d0FCA9125C9dD`
+**Ethereum Sepolia** (all contracts source-verified on Etherscan — `Pass - Verified`)
+- [`FleetController`](https://sepolia.etherscan.io/address/0x86DE9Fc1e27Aa236AAA2B61A80C8137618C1ae0F#code) `0x86DE9Fc1e27Aa236AAA2B61A80C8137618C1ae0F` ✅ *Verified*
+- [`DarwinFeeHook`](https://sepolia.etherscan.io/address/0xbc7b734B87E6794370E754a74Da0a15C47e3E0c4#code) `0xbc7b734B87E6794370E754a74Da0a15C47e3E0c4` ✅ *Verified* (flagship ETH/USDC pool `0x3627db59…f82a66`)
+- [`SpeciationLauncher`](https://sepolia.etherscan.io/address/0x202c2b522c5e2d21319df2dc027a887a7b61ae8f#code) `0x202c2b522c5e2d21319df2dc027a887a7b61ae8f` ✅ *Verified*
+- [`ENSv2FleetRoleAdapter`](https://sepolia.etherscan.io/address/0x968F2C9aA720Ab217e94561d315d0FCA9125C9dD#code) `0x968F2C9aA720Ab217e94561d315d0FCA9125C9dD` ✅ *Verified*
 - `darwinpool.eth` subregistry: [`0x0213cE18…d8Ba`](https://sepolia.etherscan.io/address/0x0213cE18a463C66caB76a8667033c64dA1B9d8Ba); `fleet.darwinpool.eth` subregistry: [`0xd95C61Db…a27F`](https://sepolia.etherscan.io/address/0xd95C61DbA360ff8B03451Ca1091890E85941a27F); fleet resolver: [`0xeD1E52cb…a380`](https://sepolia.etherscan.io/address/0xeD1E52cbA8dB42E1dDe02C7CE20E4fBc1272a380)
 - Live ENSv2 agents (resolved via [`UniversalResolverV2`](https://sepolia.etherscan.io/address/0x85edf8b6b7d4211e2b07aa687506b746357b92cf)):
   - `momentum-01.fleet.darwinpool.eth` → [`0xb474f3fE…283f`](https://sepolia.etherscan.io/address/0xb474f3fEE421D8b8eC11d84C9B9675cCadDC283f), ERC-8004 `#314`
