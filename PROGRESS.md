@@ -6,7 +6,7 @@
 ## Resource & Credit Budget
 
 - **Mel credit budget (DarwinPool only):** `2,000` credits max
-- **Credits spent so far:** `~1,493.5 / 2,000` (Phase 1: `79.3`; Phase 2: `<= 70`; Phase 3: `287`; Phase 4: `~323.2`; Phase 5: `~393.5`; Phase 6: `~250.5`; Phase 7A: `90`)
+- **Credits spent so far:** `~1,689.78 / 2,000` (exact across all JSONL logs: `1,619.78` + Phase 2 `<= 70`; remaining: `~310.22`)
 - **Active DarwinPool background PIDs:** none
 - **Assigned DarwinPool ports:**
   - Web app: `3410`
@@ -26,8 +26,8 @@
 | 4 | Shared packages (`shared`, `hedera`, `ens`, `uniswap`) | ~323.2 | ~759.5 | Done & verified (255/255 Vitest green; caught & fixed ERC-7930 bug) |
 | 5 | Agent runtime + 3 genomes + x402 gateway + HCS + SaucerSwap hedging | ~393.5 | ~1,153 | Done & verified (306/306 Vitest green) |
 | 6 | EvolutionEngine (prune + speciate + CCA launch) | ~250.5 | ~1,403.5 | Done & verified (315/315 Vitest green) |
-| 7 | Indexer + Next.js web app (all §8 pages) + Playwright | 90 | ~1,493.5 | 7A (`services/indexer`) done & verified (329/329 Vitest green); 7B (`apps/web`) starting |
-| 8 | `packages/client` (npm + MCP), `backtest/`, SPEC §9 docs | 0 | 0 | Pending |
+| 7 | Indexer + Next.js web app (all §8 pages) + Playwright | 326.0 | ~1,689.8 | Done & verified (7A: 90, 7B: 145+91; `next build` + 6/6 Playwright E2E green) |
+| 8 | `packages/client` (npm + MCP), `backtest/`, SPEC §9 docs | 0 | ~1,689.8 | 8A (`packages/client` + `backtest`) starting |
 | 9 | Testnet/mainnet deployment + real epoch execution | 0 | 0 | Pending |
 
 ---
@@ -93,14 +93,14 @@
 
 ### Phase 7: Indexer & Web App (SPEC §8)
 - [x] `services/indexer` — Postgres (`darwinpool_*`) schema + `PostgresIndexerStore`, live HCS Mirror Node & EVM/ENS event ingestors, REST API on port `3412` strictly excluding `test` & builder revenue from judge P&L (14 tests green; 329/329 Vitest total)
-- [ ] `apps/web` — Next.js + Tailwind on port `3410`, zero hard-coded demo values:
-  - [ ] Fleet Tree page (live ENSv2 subtree, alive/pruned/generations, live RPC record resolution, ENSIP-25/26/28/31 pass/fail checks)
-  - [ ] Agent page (live HCS P&L, HashScan links, decision log, genome, reputation, hook rebates, human guardrail approval UI)
-  - [ ] Buy a Quote page (wallet connect or capped burner labelled `test`, real x402 quote purchase, live tx + HCS entry)
-  - [ ] Hook Playground page (simulate & execute swap via `DarwinFeeHook`, fresh quote vs no quote vs pruned agent `QuoteRejected`)
-  - [ ] Evolution page (epoch history, admin "Close Epoch" trigger, CCA auction status per child)
-  - [ ] Backtest page (LVR replay charts & tables)
-- [ ] Playwright E2E tests (`--workers=1`) passing
+- [x] `apps/web` — Next.js 15 + Tailwind on port `3410`, zero hard-coded demo values, all 5 server API routes + all 6 SPEC §8 pages:
+  - [x] Fleet Tree page (live ENSv2 subtree, alive/pruned/generations, live RPC record resolution, ENSIP-25/26/28/31 pass/fail checks)
+  - [x] Agent page (live HCS P&L, HashScan links, decision log, genome, reputation, hook rebates, human guardrail approval UI)
+  - [x] Buy a Quote page (wallet connect or capped burner labelled `test`, real x402 quote purchase, live tx + HCS entry)
+  - [x] Hook Playground page (simulate & execute swap via `DarwinFeeHook`, fresh quote vs no quote vs pruned agent `QuoteRejected`)
+  - [x] Evolution page (epoch history, admin "Close Epoch" trigger, CCA auction status per child)
+  - [x] Backtest page (LVR replay charts & tables)
+- [x] Playwright E2E tests (`--workers=1`) passing — 6/6 green in 6.0s via local Chrome (`next build` green)
 
 ### Phase 8: Public Client / MCP, Backtest & Docs (SPEC §3.3, §6.4, §9)
 - [ ] `packages/client` — publish-ready npm package + MCP server (`darwinpool_risk_quote` tool with automatic x402 payment, port `3413`) + install snippet
