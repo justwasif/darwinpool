@@ -6,11 +6,17 @@ import type {
 } from './types';
 
 export function getIndexerBaseUrl(): string {
-  return (
-    process.env.NEXT_PUBLIC_INDEXER_URL ||
-    process.env.INDEXER_URL ||
-    'http://127.0.0.1:3412'
-  ).replace(/\/+$/, '');
+  const raw = process.env.NEXT_PUBLIC_INDEXER_URL || process.env.INDEXER_URL;
+  if (!raw) return 'http://127.0.0.1:3412';
+  if (raw.startsWith('/')) {
+    const clean = raw.replace(/\/+$/, '');
+    if (typeof window !== 'undefined') return clean;
+    const origin = process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : `http://127.0.0.1:${process.env.PORT ?? 3410}`;
+    return `${origin}${clean}`;
+  }
+  return raw.replace(/\/+$/, '');
 }
 
 export function getGatewayBaseUrl(): string {

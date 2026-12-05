@@ -8,6 +8,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(): Promise<NextResponse<BacktestApiResponse>> {
   const candidates = [
     process.env.BACKTEST_SUMMARY_PATH,
+    path.resolve(process.cwd(), 'public/backtest-summary.json'),
     path.resolve(process.cwd(), '../../backtest/results/summary.json'),
     path.resolve(process.cwd(), 'backtest/results/summary.json'),
   ].filter((p): p is string => Boolean(p));

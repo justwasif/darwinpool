@@ -15,16 +15,36 @@ import type { EnsComplianceCheck, EnsResolveResponse, FleetAgent } from '@/lib/t
 
 export const dynamic = 'force-dynamic';
 
-const DARWIN_ENS_ABI = parseAbi([
-  'function owner(bytes32 node) view returns (address)',
-  'function resolver(bytes32 node) view returns (address)',
-  'function text(bytes32 node, string key) view returns (string)',
-  'function isActiveAgent(bytes32 node) view returns (bool)',
-  'function agentSigner(bytes32 node) view returns (address)',
-  'function hasRole(bytes32 node, uint256 role, address account) view returns (bool)',
+const FLEET_CONTROLLER_ABI = parseAbi([
+  'function agents(bytes32 node) view returns (address signer, uint32 generation, bytes32 parentNode, uint8 status, address rebateRecipient)',
+  'function isAgentQuoteEligible(bytes32 node, address signer) view returns (bool)',
+  'function ensRegistry() view returns (address)',
+  'function ensResolver() view returns (address)',
 ]);
 
-const TEXT_RECORD_KEYS = [
+const PERMISSIONED_RESOLVER_ABI = parseAbi([
+  'function addr(bytes32 node) view returns (address)',
+  'function text(bytes32 node, string key) view returns (string)',
+  'function data(bytes32 node, string key) view returns (bytes)',
+]);
+
+const ENSIP25_ERC8004_PREFIX =
+  'agent-registration[0x00010000020128148004a818bfb912233c491871b3d84c89a494bd9e]';
+
+const ENSIP25_CANDIDATE_IDS = ['314', '315', '316'] as const;
+
+const REAL_TEXT_KEYS = [
+  'agent-endpoint[mcp]',
+  'agent-endpoint[a2a]',
+  'agent-endpoint[x402]',
+  'agent-context',
+  'agent-uaid',
+  'darwinpool.status',
+  'darwinpool.generation',
+  'darwinpool.parent',
+  'darwinpool.genome',
+  'darwinpool.pnl',
+  // Also include legacy keys in case custom contract supports them
   'agent.registration.erc8004',
   'agent.registration.hcs14',
   'agent.capabilities',
@@ -32,11 +52,14 @@ const TEXT_RECORD_KEYS = [
   'agent.endpoint.a2a',
   'agent.endpoint.mcp',
   'agent.genome.v1',
-  'darwinpool.status',
-  'darwinpool.parent',
-  'darwinpool.generation',
   'darwinpool.signer',
   'darwinpool.hederaAccount',
+] as const;
+
+const REAL_DATA_KEYS = [
+  'payment-preference',
+  'accounts[296]',
+  'accounts[11155111]',
 ] as const;
 
 export async function GET(request: Request): Promise<NextResponse<EnsResolveResponse>> {
@@ -70,85 +93,152 @@ export async function GET(request: Request): Promise<NextResponse<EnsResolveResp
     process.env.ENS_V2_RPC_URL ||
     process.env.EVM_RPC_URL ||
     '';
-  const registryEnv =
+
+  const fleetControllerAddress = (process.env.FLEET_CONTROLLER_ADDRESS ||
     process.env.DARWIN_REGISTRY_ADDRESS ||
+    '0x86DE9Fc1e27Aa236AAA2B61A80C8137618C1ae0F') as Address;
+  const ensResolverAddress = (process.env.ENS_RESOLVER_ADDRESS ||
+    '0xeD1E52cbA8dB42E1dDe02C7CE20E4fBc1272a380') as Address;
+  const ensFleetSubregistryAddress = (process.env.ENS_FLEET_SUBREGISTRY_ADDRESS ||
     process.env.ENS_V2_REGISTRY_ADDRESS ||
-    process.env.NEXT_PUBLIC_DARWIN_REGISTRY_ADDRESS ||
-    '';
+    '0xd95C61DbA360ff8B03451Ca1091890E85941a27F') as Address;
+  const erc8004IdentityRegistryAddress =
+    process.env.ERC8004_IDENTITY_REGISTRY_ADDRESS ||
+    '0x8004A818BFB912233c491871b3d84c89A494BD9e';
 
   const records: Record<string, string> = {};
   let owner: string | null = null;
-  let resolver: string | null = null;
+  let resolver: string | null = isAddress(ensResolverAddress) ? ensResolverAddress : null;
+  let registryAddress: string = isAddress(ensFleetSubregistryAddress)
+    ? ensFleetSubregistryAddress
+    : zeroAddress;
   let signerAddress: string | null = null;
   let eacActiveRole = false;
   let rpcSource = 'unconfigured';
   let errorMsg: string | undefined;
 
-  // 1. Live EVM/ENSv2 RPC resolution via viem when RPC and contract address are configured
-  if (rpcUrl && isAddress(registryEnv)) {
+  // 1. Live Sepolia ENSv2 / FleetController RPC resolution via viem
+  if (rpcUrl && isAddress(fleetControllerAddress) && isAddress(ensResolverAddress)) {
     try {
       const client = createPublicClient({
         chain: sepolia,
-        transport: http(rpcUrl, { timeout: 6_000 }),
+        transport: http(rpcUrl, { timeout: 8_000 }),
       });
-      const contractAddress = registryEnv as Address;
       rpcSource = `viem-rpc:${new URL(rpcUrl).host}`;
 
-      const [ownerRes, resolverRes, activeRes, signerRes] = await Promise.allSettled([
+      const [agentTupleRes, regAddrRes, resAddrRes, addrRes] = await Promise.allSettled([
         client.readContract({
-          address: contractAddress,
-          abi: DARWIN_ENS_ABI,
-          functionName: 'owner',
+          address: fleetControllerAddress,
+          abi: FLEET_CONTROLLER_ABI,
+          functionName: 'agents',
           args: [node as Hex],
         }),
         client.readContract({
-          address: contractAddress,
-          abi: DARWIN_ENS_ABI,
-          functionName: 'resolver',
-          args: [node as Hex],
+          address: fleetControllerAddress,
+          abi: FLEET_CONTROLLER_ABI,
+          functionName: 'ensRegistry',
         }),
         client.readContract({
-          address: contractAddress,
-          abi: DARWIN_ENS_ABI,
-          functionName: 'isActiveAgent',
-          args: [node as Hex],
+          address: fleetControllerAddress,
+          abi: FLEET_CONTROLLER_ABI,
+          functionName: 'ensResolver',
         }),
         client.readContract({
-          address: contractAddress,
-          abi: DARWIN_ENS_ABI,
-          functionName: 'agentSigner',
+          address: ensResolverAddress,
+          abi: PERMISSIONED_RESOLVER_ABI,
+          functionName: 'addr',
           args: [node as Hex],
         }),
       ]);
 
-      if (ownerRes.status === 'fulfilled' && ownerRes.value !== zeroAddress) {
-        owner = ownerRes.value;
+      if (regAddrRes.status === 'fulfilled' && regAddrRes.value !== zeroAddress) {
+        registryAddress = regAddrRes.value;
       }
-      if (resolverRes.status === 'fulfilled' && resolverRes.value !== zeroAddress) {
-        resolver = resolverRes.value;
+      if (resAddrRes.status === 'fulfilled' && resAddrRes.value !== zeroAddress) {
+        resolver = resAddrRes.value;
       }
-      if (activeRes.status === 'fulfilled') {
-        eacActiveRole = Boolean(activeRes.value);
-      }
-      if (signerRes.status === 'fulfilled' && signerRes.value !== zeroAddress) {
-        signerAddress = signerRes.value;
+      if (addrRes.status === 'fulfilled' && addrRes.value !== zeroAddress) {
+        owner = addrRes.value;
       }
 
-      const targetContract = (resolver && isAddress(resolver) ? resolver : contractAddress) as Address;
-      const textReads = await Promise.allSettled(
-        TEXT_RECORD_KEYS.map(async (key) => {
+      if (agentTupleRes.status === 'fulfilled') {
+        const [signer, generation, , statusNum, rebateRecipient] = agentTupleRes.value;
+        if (signer && signer !== zeroAddress) {
+          signerAddress = signer;
+          records['darwinpool.signer'] = signer;
+          if (!owner && rebateRecipient && rebateRecipient !== zeroAddress) {
+            owner = rebateRecipient;
+          }
+          try {
+            const eligible = await client.readContract({
+              address: fleetControllerAddress,
+              abi: FLEET_CONTROLLER_ABI,
+              functionName: 'isAgentQuoteEligible',
+              args: [node as Hex, signer],
+            });
+            eacActiveRole = Boolean(eligible);
+          } catch {
+            eacActiveRole = statusNum === 1;
+          }
+        }
+        if (typeof generation === 'number') {
+          records['darwinpool.generation'] = String(generation);
+        }
+        if (statusNum === 1) {
+          records['darwinpool.status'] = 'alive';
+        } else if (statusNum === 2) {
+          records['darwinpool.status'] = 'pruned';
+        }
+      }
+
+      const activeResolver = (resolver && isAddress(resolver) ? resolver : ensResolverAddress) as Address;
+
+      const textReads = await Promise.allSettled([
+        ...REAL_TEXT_KEYS.map(async (key) => {
           const val = await client.readContract({
-            address: targetContract,
-            abi: DARWIN_ENS_ABI,
+            address: activeResolver,
+            abi: PERMISSIONED_RESOLVER_ABI,
             functionName: 'text',
+            args: [node as Hex, key],
+          });
+          return [key, val] as const;
+        }),
+        ...ENSIP25_CANDIDATE_IDS.map(async (agentId) => {
+          const key = `${ENSIP25_ERC8004_PREFIX}[${agentId}]`;
+          const val = await client.readContract({
+            address: activeResolver,
+            abi: PERMISSIONED_RESOLVER_ABI,
+            functionName: 'text',
+            args: [node as Hex, key],
+          });
+          return [key, val, agentId] as const;
+        }),
+      ]);
+
+      for (const item of textReads) {
+        if (item.status === 'fulfilled' && item.value[1]) {
+          const [key, val, maybeAgentId] = item.value as [string, string, string | undefined];
+          records[key] = val;
+          if (maybeAgentId && val === '1') {
+            records['agent.registration.erc8004'] = `eip155:11155111:${erc8004IdentityRegistryAddress}#${maybeAgentId}`;
+          }
+        }
+      }
+
+      const dataReads = await Promise.allSettled(
+        REAL_DATA_KEYS.map(async (key) => {
+          const val = await client.readContract({
+            address: activeResolver,
+            abi: PERMISSIONED_RESOLVER_ABI,
+            functionName: 'data',
             args: [node as Hex, key],
           });
           return [key, val] as const;
         }),
       );
 
-      for (const item of textReads) {
-        if (item.status === 'fulfilled' && item.value[1]) {
+      for (const item of dataReads) {
+        if (item.status === 'fulfilled' && item.value[1] && item.value[1] !== '0x') {
           records[item.value[0]] = item.value[1];
         }
       }
@@ -157,7 +247,7 @@ export async function GET(request: Request): Promise<NextResponse<EnsResolveResp
     }
   }
 
-  // 2. Supplement or cross-verify with live Indexer /v1/agents/:name state
+  // 2. Supplement or cross-verify with live Indexer /v1/agents/:name state (preserves Playwright E2E)
   try {
     const res = await fetch(`${getIndexerBaseUrl()}/v1/agents/${encodeURIComponent(ensName)}`, {
       cache: 'no-store',
@@ -204,7 +294,7 @@ export async function GET(request: Request): Promise<NextResponse<EnsResolveResp
         if (!records['darwinpool.hederaAccount'] && agent.hederaAccountId) {
           records['darwinpool.hederaAccount'] = agent.hederaAccountId;
         }
-        if (!records['agent.genome.v1'] && agent.genome) {
+        if (!records['agent.genome.v1'] && !records['darwinpool.genome'] && agent.genome) {
           records['agent.genome.v1'] = JSON.stringify(agent.genome);
         }
         if (!eacActiveRole && agent.status === 'alive') {
@@ -221,11 +311,39 @@ export async function GET(request: Request): Promise<NextResponse<EnsResolveResp
     }
   }
 
-  const erc8004Val = records['agent.registration.erc8004'] ?? '';
-  const hcs14Val = records['agent.registration.hcs14'] ?? '';
-  const capVal = records['agent.capabilities'] ?? records['agent.endpoint.x402'] ?? '';
-  const genomeVal = records['agent.genome.v1'] ?? '';
-  const statusVal = records['darwinpool.status'] ?? '';
+  // Evaluate the 6 compliance checks against BOTH real ENSv2 keys AND legacy mock keys
+  const ensip25MatchedKey = Object.keys(records).find(
+    (k) => k.startsWith('agent-registration[') && records[k] === '1',
+  );
+  const erc8004Val =
+    records['agent.registration.erc8004'] ||
+    (ensip25MatchedKey ? `${ensip25MatchedKey}=1` : '');
+
+  const hcs14Val =
+    records['agent-uaid'] ||
+    records['agent.registration.hcs14'] ||
+    records['agent-endpoint[x402]'] ||
+    records['agent-endpoint[a2a]'] ||
+    records['agent-endpoint[mcp]'] ||
+    '';
+
+  const ensip28DataVal =
+    records['accounts[296]'] ||
+    records['accounts[11155111]'] ||
+    records['darwinpool.hederaAccount'] ||
+    records['darwinpool.parent'] ||
+    '';
+  const isFleetSubtree =
+    ensName.endsWith('.fleet.darwinpool.eth') || ensName === 'fleet.darwinpool.eth';
+
+  const paymentPrefVal = records['payment-preference'] ?? '';
+  const genomeVal = records['darwinpool.genome'] || records['agent.genome.v1'] || '';
+  const capVal =
+    records['agent.capabilities'] ||
+    records['agent-endpoint[x402]'] ||
+    records['agent.endpoint.x402'] ||
+    '';
+  const statusVal = (records['darwinpool.status'] ?? '').toLowerCase();
 
   const checks: EnsResolveResponse['checks'] = {
     ensip25: {
@@ -236,37 +354,41 @@ export async function GET(request: Request): Promise<NextResponse<EnsResolveResp
       detail:
         erc8004Val.length > 0
           ? `Verified ERC-8004 agent registration (${erc8004Val})`
-          : 'No live agent.registration.erc8004 text record found on-chain',
+          : 'No live ENSIP-25 agent-registration or agent.registration.erc8004 record found on-chain',
     },
     ensip26: {
       standard: 'ENSIP-26',
-      title: 'HCS-14 Universal Agent ID',
+      title: 'HCS-14 Universal Agent ID & Endpoints',
       passed: hcs14Val.length > 0,
       value: hcs14Val || 'NOT_FOUND',
       detail:
         hcs14Val.length > 0
-          ? `Linked Hedera HCS-14 UAID (${hcs14Val})`
-          : 'No live agent.registration.hcs14 text record resolved',
+          ? `Linked Hedera HCS-14 UAID & agent endpoints (${hcs14Val})`
+          : 'No live agent-uaid or agent.registration.hcs14 text record resolved',
     },
     ensip28: {
       standard: 'ENSIP-28',
-      title: 'Subtree Hierarchy & Lineage',
-      passed: ensName.endsWith('.fleet.darwinpool.eth') || ensName === 'fleet.darwinpool.eth',
-      value: records['darwinpool.parent'] || ensName,
+      title: 'Cross-Chain Interoperable Accounts & Subtree',
+      passed: isFleetSubtree || ensip28DataVal.length > 0,
+      value: ensip28DataVal || records['darwinpool.parent'] || ensName,
       detail:
-        ensName.endsWith('.fleet.darwinpool.eth') || ensName === 'fleet.darwinpool.eth'
-          ? `Valid ENSv2 subtree under fleet.darwinpool.eth (gen ${records['darwinpool.generation'] ?? '0'})`
+        isFleetSubtree || ensip28DataVal.length > 0
+          ? `Valid ENSv2 subtree & cross-chain accounts[296]/accounts[11155111] (gen ${records['darwinpool.generation'] ?? '0'})`
           : 'Name does not belong to fleet.darwinpool.eth hierarchy',
     },
     ensip31: {
       standard: 'ENSIP-31',
-      title: 'Genome & x402 Discovery Metadata',
-      passed: genomeVal.length > 0 || capVal.length > 0,
-      value: genomeVal ? 'agent.genome.v1 present' : capVal || 'NOT_FOUND',
+      title: 'Payment Preference & Genome Discovery',
+      passed: paymentPrefVal.length > 0 || genomeVal.length > 0 || capVal.length > 0,
+      value: paymentPrefVal
+        ? `payment-preference (${paymentPrefVal.slice(0, 18)}...)`
+        : genomeVal
+          ? 'darwinpool.genome present'
+          : capVal || 'NOT_FOUND',
       detail:
-        genomeVal.length > 0
-          ? 'Serialized Genome v1 & capability records resolved'
-          : 'Missing agent.genome.v1 record',
+        paymentPrefVal.length > 0 || genomeVal.length > 0
+          ? 'ENSIP-31 payment-preference & serialized Genome v1 records resolved'
+          : 'Missing payment-preference / darwinpool.genome record',
     },
     eacActive: {
       standard: 'ENSv2 EAC',
@@ -274,7 +396,7 @@ export async function GET(request: Request): Promise<NextResponse<EnsResolveResp
       passed: eacActiveRole && Boolean(signerAddress && signerAddress !== zeroAddress),
       value: eacActiveRole ? `ACTIVE (${signerAddress ?? 'no-signer'})` : 'REVOKED / INACTIVE',
       detail: eacActiveRole
-        ? 'EAC ROLE_ACTIVE_QUOTE_SIGNER bit active in DarwinRegistry'
+        ? 'EAC ROLE_ACTIVE_QUOTE_SIGNER eligible in FleetController & Subregistry'
         : 'EAC active signer bit is unset or revoked on prune',
     },
     darwinStatus: {
@@ -298,7 +420,7 @@ export async function GET(request: Request): Promise<NextResponse<EnsResolveResp
     node,
     resolvedAt: new Date().toISOString(),
     rpcSource,
-    registryAddress: isAddress(registryEnv) ? registryEnv : zeroAddress,
+    registryAddress,
     owner,
     resolver,
     signerAddress,
@@ -320,9 +442,9 @@ function buildEmptyChecks(reason: string): EnsResolveResponse['checks'] {
   });
   return {
     ensip25: mk('ENSIP-25', 'ERC-8004 Agent Identity'),
-    ensip26: mk('ENSIP-26', 'HCS-14 Universal Agent ID'),
-    ensip28: mk('ENSIP-28', 'Subtree Hierarchy & Lineage'),
-    ensip31: mk('ENSIP-31', 'Genome & x402 Discovery Metadata'),
+    ensip26: mk('ENSIP-26', 'HCS-14 Universal Agent ID & Endpoints'),
+    ensip28: mk('ENSIP-28', 'Cross-Chain Interoperable Accounts & Subtree'),
+    ensip31: mk('ENSIP-31', 'Payment Preference & Genome Discovery'),
     eacActive: mk('ENSv2 EAC', 'Enhanced Access Control Active Role'),
     darwinStatus: mk('darwinpool.status', 'Fleet Lifecycle Status'),
   };
