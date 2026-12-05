@@ -11,9 +11,10 @@ export function getIndexerBaseUrl(): string {
   if (raw.startsWith('/')) {
     const clean = raw.replace(/\/+$/, '');
     if (typeof window !== 'undefined') return clean;
-    const origin = process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : `http://127.0.0.1:${process.env.PORT ?? 3410}`;
+    // Server-side self-calls must use the public production domain: the per-deployment
+    // VERCEL_URL sits behind Vercel Deployment Protection and answers 302 → login.
+    const host = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+    const origin = host ? `https://${host}` : `http://127.0.0.1:${process.env.PORT ?? 3410}`;
     return `${origin}${clean}`;
   }
   return raw.replace(/\/+$/, '');
