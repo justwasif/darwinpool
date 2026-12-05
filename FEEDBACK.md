@@ -21,7 +21,7 @@ Below is our direct, concrete technical feedback from building, testing (40/40 F
 
 ### 1.1 `HookMiner` Removal in Newer `v4-periphery` Revisions
 - **What we encountered:** Many official tutorials, starter kits, and community examples still import `HookMiner` from `v4-periphery/src/utils/HookMiner.sol`. In recent `v4-periphery` revisions, `HookMiner` was removed or relocated without a deprecation stub, breaking downstream Foundry builds when upgrading `v4-periphery`.
-- **How we solved it:** We implemented a deterministic, dependency-free CREATE2 salt miner directly in [`contracts/script/HookMiner.sol`](contracts/script/HookMiner.sol) that masks against `Hooks.ALL_HOOK_MASK` (`0x3FFF`) and verifies the exact permission bit flags (`BEFORE_INITIALIZE_FLAG | BEFORE_SWAP_FLAG | AFTER_SWAP_FLAG | AFTER_SWAP_RETURNS_DELTA_FLAG`) before deployment.
+- **How we solved it:** We pinned `v4-periphery` to commit `3779387e5d296f39df543d23524b050f89a62917` (which retains `BaseHook` and `HookMiner` alongside matching `v4-core`), and used `HookMiner.find` directly in [`contracts/script/DeployDarwinPool.s.sol`](contracts/script/DeployDarwinPool.s.sol#L21-L27) to mine exact permission bit flags (`BEFORE_INITIALIZE_FLAG | BEFORE_SWAP_FLAG | AFTER_SWAP_FLAG | AFTER_SWAP_RETURNS_DELTA_FLAG`) before deployment.
 - **Recommendation for Uniswap Foundation:** Keep a canonical, lightweight `HookMiner` library inside `v4-periphery/src/utils/HookMiner.sol` (or `v4-core/test/utils/`) across all minor revisions so builders do not hit import breakage when pinning the latest periphery commit.
 
 ### 1.2 `afterSwapReturnDelta` Accounting Across Exact-Input vs. Exact-Output Swaps

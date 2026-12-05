@@ -6,7 +6,7 @@
 ## Resource & Credit Budget
 
 - **Mel credit budget (DarwinPool only):** `2,000` credits max
-- **Credits spent so far:** `~1,790.86 / 2,000` (exact across all JSONL logs: `1,720.86` + Phase 2 `<= 70`; remaining: `~209.14`)
+- **Credits spent so far:** `~1,844.74 / 2,000` (exact across all JSONL logs: `1,774.74` + Phase 2 `<= 70`; remaining: `~155.26`)
 - **Active DarwinPool background PIDs:** none
 - **Assigned DarwinPool ports:**
   - Web app: `3410`
@@ -27,8 +27,8 @@
 | 5 | Agent runtime + 3 genomes + x402 gateway + HCS + SaucerSwap hedging | ~393.5 | ~1,153 | Done & verified (306/306 Vitest green) |
 | 6 | EvolutionEngine (prune + speciate + CCA launch) | ~250.5 | ~1,403.5 | Done & verified (315/315 Vitest green) |
 | 7 | Indexer + Next.js web app (all §8 pages) + Playwright | 326.0 | ~1,689.8 | Done & verified (7A: 90, 7B: 145+91; `next build` + 6/6 Playwright E2E green) |
-| 8 | `packages/client` (npm + MCP), `backtest/`, SPEC §9 docs | 101.1 | ~1,790.9 | 8A (`client` + `backtest` + 2,530 real mainnet swaps replay) done & verified (338/338 Vitest); 8B docs starting |
-| 9 | Testnet/mainnet deployment + real epoch execution | 0 | 0 | Pending |
+| 8 | `packages/client` (npm + MCP), `backtest/`, SPEC §9 docs | 155.0 | ~1,844.7 | Done & verified (8A: 101.08, 8B: 53.88; 384 total tests green) |
+| 9 | Testnet/mainnet deployment + real epoch execution | 0 | ~1,844.7 | Starting |
 
 ---
 
@@ -105,10 +105,10 @@
 ### Phase 8: Public Client / MCP, Backtest & Docs (SPEC §3.3, §6.4, §9)
 - [x] `packages/client` — publish-ready npm package (`@darwinpool/client` v0.1.0) + MCP server (`darwinpool_risk_quote`, `darwinpool_fleet_status`, `darwinpool_submit_feedback`, stdio & HTTP port `3413`) + Discord install snippet (5 tests green)
 - [x] `backtest/` — real historical mainnet ETH/USDC Uniswap v3 swap replay (`0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640`, blocks `26559854–26560454`, 2,530 swaps) comparing fixed 0.05% vs `DarwinFeeHook`, generating `summary.json`, `lvr-comparison.svg`, `table.md` (4 tests green; 338/338 Vitest total)
-- [ ] `README.md` — pitch, architecture diagram, setup, economic model, agent decision-making, guardrails, contract table with file & line links, HashScan/Etherscan/ENS links
-- [ ] `FEEDBACK.md` — detailed Uniswap building feedback
-- [ ] `docs/ARCHITECTURE.md`, `docs/ECONOMICS.md`, `docs/SECURITY.md`, `docs/DEMO.md` (3:00–3:30 human voiceover script), `docs/ADDRESSES.md`, `docs/DECISIONS.md`
-- [ ] `AI_DISCLOSURE.md` fully updated
+- [x] `README.md` — pitch, architecture diagram, setup, economic model, agent decision-making, guardrails, contract table with exact file & line links, real mainnet backtest chart & table, `@darwinpool/client` & MCP snippet, explorer/ENS links
+- [x] `FEEDBACK.md` — detailed Uniswap v4 + CCA v1.1.0 + Trading API v1 feedback
+- [x] `docs/ARCHITECTURE.md`, `docs/ECONOMICS.md`, `docs/SECURITY.md`, `docs/DEMO.md` (3:00–3:30 human voiceover script), `docs/ADDRESSES.md`, `docs/DECISIONS.md`
+- [x] `AI_DISCLOSURE.md` fully updated through Phase 8
 
 ### Phase 9: Deployment & Real Epoch Run
 - [ ] Deploy contracts to Ethereum Sepolia (and any required reference contracts like CCA / ERC-8004 if missing), verify on explorer, record in `docs/ADDRESSES.md`

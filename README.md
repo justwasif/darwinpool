@@ -76,11 +76,11 @@ Fee capture delta +$289,866.49; net LP improvement +$272,330.03. Raw data: `back
 ```bash
 corepack pnpm add @darwinpool/client
 ```
-MCP server config (adjust path to your checkout):
+MCP server config (stdio default, or `--http` on port `3413`):
 ```json
-{ "mcpServers": { "darwinpool": { "command": "corepack", "args": ["pnpm", "--filter", "@darwinpool/client", "mcp"] } } }
+{ "mcpServers": { "darwinpool": { "command": "npx", "args": ["-y", "-p", "@darwinpool/client", "darwinpool-mcp"] } } }
 ```
-The exact script name is not verified here; check `packages/client/package.json`.
+See [`packages/client/README.md`](packages/client/README.md) for the full SDK, x402 payer, and MCP setup snippet.
 
 ## Explorers and ENS
 All verified addresses and source URLs (Uniswap v4 PoolManager, ENSv2 ETHRegistry, UniversalResolver, Hedera ERC-8004 registries, SaucerSwap routers) are in [docs/ADDRESSES.md](docs/ADDRESSES.md). Blank cells there mean not deployed or not verified.
