@@ -1,0 +1,15 @@
+# Upload only what the gateway project (rootDirectory services/x402-gateway) needs to build.
+contracts
+docs
+.github
+**/node_modules
+**/dist
+**/.next
+**/test-results
+**/*.test.ts
+keys
+.env*
+!.env.example
+.pnpm-store
+.turbo
+**/*.tsbuildinfo
