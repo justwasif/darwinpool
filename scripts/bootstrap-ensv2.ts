@@ -143,6 +143,17 @@ async function deployProxy(envKey: string, abi: unknown, impl: Address, initData
 
 const read = <T>(p: Promise<unknown>) => p as Promise<T>;
 
+function persistEnv(updates: Record<string, string>) {
+  let text = readFileSync(ENV_PATH, 'utf8');
+  for (const [k, v] of Object.entries(updates)) {
+    const re = new RegExp(`^${k}=.*$`, 'm');
+    text = re.test(text) ? text.replace(re, `${k}=${v}`) : `${text.replace(/\n*$/, '\n')}${k}=${v}\n`;
+    env[k] = v;
+  }
+  writeFileSync(ENV_PATH, text, { mode: 0o600 });
+  chmodSync(ENV_PATH, 0o600);
+}
+
 async function main() {
   const registryInit = encodeFunctionData({
     abi: userRegistryAbi,
@@ -154,9 +165,16 @@ async function main() {
     functionName: 'initialize',
     args: [deployer.address, ALL_ROLES, []],
   });
+  console.error('[bootstrap] deploying proxies');
   const darwinpoolRegistry = await deployProxy('ENS_ROOT_SUBREGISTRY_ADDRESS', userRegistryAbi, USER_REGISTRY_IMPL, registryInit);
+  persistEnv({ ENS_ROOT_SUBREGISTRY_ADDRESS: darwinpoolRegistry });
+  console.error(`[bootstrap] root registry ${darwinpoolRegistry}`);
   const fleetRegistry = await deployProxy('ENS_FLEET_SUBREGISTRY_ADDRESS', userRegistryAbi, USER_REGISTRY_IMPL, registryInit);
+  persistEnv({ ENS_FLEET_SUBREGISTRY_ADDRESS: fleetRegistry });
+  console.error(`[bootstrap] fleet registry ${fleetRegistry}`);
   const fleetResolver = await deployProxy('ENS_RESOLVER_ADDRESS', resolverAbi, RESOLVER_IMPL, resolverInit);
+  persistEnv({ ENS_RESOLVER_ADDRESS: fleetResolver });
+  console.error(`[bootstrap] fleet resolver ${fleetResolver}`);
 
   // root label
   let label = 'darwinpool';
@@ -178,6 +196,7 @@ async function main() {
     const [base, premium] = await read<readonly [bigint, bigint]>(
       publicClient.readContract({ address: ETH_REGISTRAR, abi: registrarAbi, functionName: 'getRegisterPrice', args: [label, YEAR, MOCK_USDC] }),
     );
+    console.error(`[bootstrap] registering root label ${label}`);
     const cost = (base + premium) * 2n;
     const bal = await read<bigint>(
       publicClient.readContract({ address: MOCK_USDC, abi: usdcAbi, functionName: 'balanceOf', args: [deployer.address] }),
@@ -194,6 +213,7 @@ async function main() {
       }),
     );
     await send({ address: ETH_REGISTRAR, abi: registrarAbi, functionName: 'commit', args: [commitment] });
+    console.error('[bootstrap] committed; waiting for commitment age');
     const minAge = await read<bigint>(
       publicClient.readContract({ address: ETH_REGISTRAR, abi: registrarAbi, functionName: 'MIN_COMMITMENT_AGE' }),
     );
@@ -204,6 +224,7 @@ async function main() {
       functionName: 'register',
       args: [label, deployer.address, secret, darwinpoolRegistry, fleetResolver, YEAR, MOCK_USDC, zeroHash],
     });
+    console.error(`[bootstrap] registered root ${label}.eth`);
   }
   const rootDomain = `${label}.eth`;
   const fleetDomain = `fleet.${rootDomain}`;
@@ -212,6 +233,7 @@ async function main() {
   // fleet subname
   const regOwner = (reg: Address, l: string) =>
     read<Address>(publicClient.readContract({ address: reg, abi: userRegistryAbi, functionName: 'findOwner', args: [l] }));
+  console.error(`[bootstrap] ensuring fleet subname ${fleetDomain}`);
   if ((await regOwner(darwinpoolRegistry, 'fleet')) === zeroAddress) {
     await send({
       address: darwinpoolRegistry,
@@ -255,6 +277,7 @@ async function main() {
 
   for (const [id, agentLabel] of agents) {
     const ensName = `${agentLabel}.${fleetDomain}`;
+    console.error(`[bootstrap] agent ${ensName}`);
     const node = namehash(ensName);
     const signerKey = hex32(first(`${id}_SEPOLIA_SIGNER_PRIVATE_KEY`, `${id}_SIGNER_PRIVATE_KEY`, `${id}_SEPOLIA_PRIVATE_KEY`));
     const hederaKey = hex32(first(`${id}_HEDERA_PRIVATE_KEY`, `${id}_HEDERA_EVM_PRIVATE_KEY`, `${id}_HEDERA_TESTNET_PRIVATE_KEY`));
@@ -267,29 +290,27 @@ async function main() {
         address: fleetRegistry,
         abi: userRegistryAbi,
         functionName: 'register',
-        args: [agentLabel, deployer.address, zeroAddress, fleetResolver, ROLE_LIVE_SIGNER, now() + YEAR],
+        args: [agentLabel, deployer.address, zeroAddress, fleetResolver, ALL_ROLES, now() + YEAR],
       });
     }
     const tokenId = await read<bigint>(
       publicClient.readContract({ address: fleetRegistry, abi: userRegistryAbi, functionName: 'findTokenId', args: [agentLabel] }),
     );
-    for (const anyId of [BigInt(node), tokenId]) {
-      const has = await read<boolean>(
-        publicClient.readContract({
-          address: fleetRegistry,
-          abi: userRegistryAbi,
-          functionName: 'hasRoles',
-          args: [anyId, ROLE_LIVE_SIGNER, signer.address],
-        }),
-      ).catch(() => false);
-      if (!has) {
-        await send({
-          address: fleetRegistry,
-          abi: userRegistryAbi,
-          functionName: 'grantRoles',
-          args: [anyId, ROLE_LIVE_SIGNER, signer.address],
-        });
-      }
+    const has = await read<boolean>(
+      publicClient.readContract({
+        address: fleetRegistry,
+        abi: userRegistryAbi,
+        functionName: 'hasRoles',
+        args: [tokenId, ROLE_LIVE_SIGNER, signer.address],
+      }),
+    ).catch(() => false);
+    if (!has) {
+      await send({
+        address: fleetRegistry,
+        abi: userRegistryAbi,
+        functionName: 'grantRoles',
+        args: [tokenId, ROLE_LIVE_SIGNER, signer.address],
+      });
     }
     for (const key of ['agent-endpoint[x402]', 'darwinpool.quote', 'darwinpool.pricing']) {
       await send({
@@ -309,9 +330,9 @@ async function main() {
       { consent: sepoliaConsent, signature: await signAccountConsent(sepoliaConsent, 11155111, signer) },
     ];
 
-    const genome: any = genomeFor(id) ?? {};
+    const genome: any = genomeFor(agentLabel) ?? {};
     const genomeHash = typeof genome === 'object' && genome ? keccak256(toHex(JSON.stringify(genome))) : zeroHash;
-    const topic = env[`${id}_HCS_TOPIC_ID`] ?? env.HCS_TOPIC_ID ?? env.HEDERA_HCS_TOPIC_ID ?? '';
+    const topic = env.HCS_PNL_LEDGER_TOPIC_ID ?? env[`${id}_HCS_TOPIC_ID`] ?? env.HCS_TOPIC_ID ?? '0.0.11739004';
     const genomeUrl = `https://raw.githubusercontent.com/justwasif/darwinpool/main/agents/genomes/src/genomes.ts#${agentLabel}`;
     await fleetClient.setAgentRecords(ensName, {
       registration: {
@@ -322,11 +343,17 @@ async function main() {
         uri: genomeUrl,
       },
       endpoints: {
-        mcp: first(`${id}_MCP_URL`, `${id}_MCP_ENDPOINT`),
-        a2a: first(`${id}_A2A_URL`, `${id}_A2A_ENDPOINT`),
-        x402: first(`${id}_X402_URL`, `${id}_X402_ENDPOINT`),
-        context: first(`${id}_CONTEXT_URL`, `${id}_CONTEXT_ENDPOINT`),
-        uaid: first(`${id}_UAID`),
+        mcp: env[`${id}_MCP_URL`] ?? env[`${id}_MCP_ENDPOINT`] ?? 'https://darwinpool.vercel.app/api/mcp',
+        a2a: env[`${id}_A2A_URL`] ?? env[`${id}_A2A_ENDPOINT`] ?? 'https://darwinpool.vercel.app/.well-known/agent-card.json',
+        x402:
+          env[`${id}_X402_URL`] ??
+          env[`${id}_X402_ENDPOINT`] ??
+          `https://darwinpool.vercel.app/api/x402/v1/quote?agent=${agentLabel}`,
+        context:
+          env[`${id}_CONTEXT_URL`] ??
+          env[`${id}_CONTEXT_ENDPOINT`] ??
+          `https://raw.githubusercontent.com/justwasif/darwinpool/main/agents/genomes/src/genomes.ts#${agentLabel}`,
+        uaid: first(`${id}_HCS14_UAID`, `${id}_UAID`),
       },
       accounts,
       payments: [{ chainId: 296n, address: '0x0000000000000000000000000000000000068cda' }, { chainId: 11155111n }],
@@ -340,14 +367,54 @@ async function main() {
     } as never);
   }
 
+  const adapterArtifact = JSON.parse(
+    readFileSync(new URL('../contracts/out/ENSv2FleetRoleAdapter.sol/ENSv2FleetRoleAdapter.json', import.meta.url), 'utf8'),
+  ) as { abi: unknown; bytecode: { object: string } };
+  let roleAdapter: Address;
+  if (await hasCode(env.ENS_ROLE_ADAPTER_ADDRESS)) {
+    roleAdapter = getAddress(env.ENS_ROLE_ADAPTER_ADDRESS as string);
+  } else {
+    console.error('[bootstrap] deploying ENSv2FleetRoleAdapter');
+    const deployHash = await walletClient.deployContract({
+      abi: adapterArtifact.abi as never,
+      bytecode: adapterArtifact.bytecode.object as Hex,
+      args: [fleetRegistry, namehash(fleetDomain)] as never,
+    });
+    const receipt = await publicClient.waitForTransactionReceipt({ hash: deployHash });
+    if (receipt.status !== 'success' || !receipt.contractAddress) throw new Error(`adapter deploy failed ${deployHash}`);
+    roleAdapter = getAddress(receipt.contractAddress);
+    persistEnv({ ENS_ROLE_ADAPTER_ADDRESS: roleAdapter });
+  }
+  console.error(`[bootstrap] role adapter ${roleAdapter}`);
+  for (const [, agentLabel] of agents) {
+    const node = namehash(`${agentLabel}.${fleetDomain}`);
+    const bound = await read<string>(
+      publicClient.readContract({
+        address: roleAdapter,
+        abi: adapterArtifact.abi as never,
+        functionName: 'labelOf',
+        args: [node] as never,
+      }),
+    );
+    if (!bound) {
+      await send({
+        address: roleAdapter,
+        abi: adapterArtifact.abi,
+        functionName: 'bindLabel',
+        args: [agentLabel],
+      });
+    }
+  }
+
+  console.error('[bootstrap] configureENS');
   await send({
     address: fleetController,
     abi: fleetAbi,
     functionName: 'configureENS',
-    args: [fleetRegistry, fleetResolver, ROLE_LIVE_SIGNER],
+    args: [roleAdapter, fleetResolver, ROLE_LIVE_SIGNER],
   });
 
-  // verification
+  console.error('[bootstrap] verifying');
   for (const a of resolved) {
     const ok = await read<boolean>(
       publicClient.readContract({ address: fleetController, abi: fleetAbi, functionName: 'isAgentQuoteEligible', args: [a.node, a.signer] }),
@@ -377,16 +444,11 @@ async function main() {
     ENS_ROOT_SUBREGISTRY_ADDRESS: darwinpoolRegistry,
     ENS_FLEET_SUBREGISTRY_ADDRESS: fleetRegistry,
     ENS_RESOLVER_ADDRESS: fleetResolver,
+    ENS_ROLE_ADAPTER_ADDRESS: roleAdapter,
     ENS_ROOT_DOMAIN: rootDomain,
     ENS_FLEET_DOMAIN: fleetDomain,
   };
-  let text = readFileSync(ENV_PATH, 'utf8');
-  for (const [k, v] of Object.entries(updates)) {
-    const re = new RegExp(`^${k}=.*$`, 'm');
-    text = re.test(text) ? text.replace(re, `${k}=${v}`) : `${text.replace(/\n*$/, '\n')}${k}=${v}\n`;
-  }
-  writeFileSync(ENV_PATH, text, { mode: 0o600 });
-  chmodSync(ENV_PATH, 0o600);
+  persistEnv({ ENS_ROLE_ADAPTER_ADDRESS: roleAdapter, ENS_ROOT_DOMAIN: rootDomain, ENS_FLEET_DOMAIN: fleetDomain });
 
   console.log(
     JSON.stringify(
