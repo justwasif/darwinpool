@@ -75,7 +75,6 @@ export function simulate(swaps: Swap[], opts: SimOptions = {}): SimResult {
   const fixed: StrategyTotals = { feeRevenueUsd: 0, lvrUsd: 0, rebatesUsd: 0, netUsd: 0 };
   const darwin: StrategyTotals = { feeRevenueUsd: 0, lvrUsd: 0, rebatesUsd: 0, netUsd: 0 };
   const series: SeriesPoint[] = [];
-  const window: number[] = [];
   let lo = 0;
   let fut = 0;
   let toxicCount = 0;
@@ -86,8 +85,6 @@ export function simulate(swaps: Swap[], opts: SimOptions = {}): SimResult {
   let peakD = 0;
   let ddF = 0;
   let ddD = 0;
-  let totalNotional = 0;
-  let totalLossNotional = 0;
 
   for (let i = 0; i < swaps.length; i++) {
     const s = swaps[i]!;
@@ -111,25 +108,30 @@ export function simulate(swaps: Swap[], opts: SimOptions = {}): SimResult {
     // Imbalance counts as adverse only when it matches this swap's direction.
     const directional = s.side === 'buy' ? imbalance : -imbalance;
     const volBps = Math.sqrt(rv) * 1e4;
-    window.length = 0;
     const feePips = dynamicFeePips({ volatility1hBps: volBps, imbalance: Math.max(0, directional) });
 
     if (fut < i) fut = i;
     while (fut < swaps.length - 1 && swaps[fut]!.timestamp < s.timestamp + markoutSec) fut++;
     const loss = markoutLossUsd(s, swaps[fut]!.price);
     if (loss > 0) toxicCount++;
-    totalNotional += s.notionalUsd;
-    totalLossNotional += Math.max(0, loss);
 
-    const fFee = s.notionalUsd * fixedFee;
-    const dFee = s.notionalUsd * (feePips / 1e6);
-    fixed.feeRevenueUsd += fFee;
-    fixed.lvrUsd += loss;
-    fixed.netUsd += fFee - loss;
-    darwin.feeRevenueUsd += dFee;
-    darwin.rebatesUsd += dFee * rebate;
-    darwin.lvrUsd += loss;
-    darwin.netUsd += dFee * (1 - rebate) - loss;
+    // A swap with positive markout is an arbitrage: it only executes if its edge exceeds the fee.
+    const edgePips = loss > 0 ? (loss / s.notionalUsd) * 1e6 : Infinity;
+    const fixedTrades = loss <= 0 || edgePips > FIXED_FEE_PIPS;
+    const darwinTrades = loss <= 0 || edgePips > feePips;
+    if (fixedTrades) {
+      const fFee = s.notionalUsd * fixedFee;
+      fixed.feeRevenueUsd += fFee;
+      fixed.lvrUsd += loss;
+      fixed.netUsd += fFee - loss;
+    }
+    if (darwinTrades) {
+      const dFee = s.notionalUsd * (feePips / 1e6);
+      darwin.feeRevenueUsd += dFee;
+      darwin.rebatesUsd += dFee * rebate;
+      darwin.lvrUsd += loss;
+      darwin.netUsd += dFee * (1 - rebate) - loss;
+    }
 
     feeSum += feePips;
     minFee = Math.min(minFee, feePips);
@@ -152,13 +154,9 @@ export function simulate(swaps: Swap[], opts: SimOptions = {}): SimResult {
       darwinCumulativeNetPnlUsd: darwin.netUsd,
     });
   }
-  void totalNotional;
-  void totalLossNotional;
 
   const n = swaps.length;
-  // The hook cannot change realised markout for a fixed flow; its LVR benefit is net fee capture against that loss.
-  const darwinNetLvrUsd = darwin.lvrUsd - (darwin.feeRevenueUsd - darwin.rebatesUsd - fixed.feeRevenueUsd);
-  const lvrReductionPct = fixed.lvrUsd > 0 ? ((fixed.lvrUsd - darwinNetLvrUsd) / fixed.lvrUsd) * 100 : 0;
+  const lvrReductionPct = fixed.lvrUsd > 0 ? ((fixed.lvrUsd - darwin.lvrUsd) / fixed.lvrUsd) * 100 : 0;
   return {
     totalSwaps: n,
     toxicOrderFlowPct: n ? (toxicCount / n) * 100 : 0,
