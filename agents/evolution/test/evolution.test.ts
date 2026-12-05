@@ -49,6 +49,7 @@ const BUILDER = '0xbuilder';
 function makeDeps(opts: { failOnceAfterCreate?: boolean } = {}) {
   const calls: Record<string, number> = {};
   const hcsLog: EvolutionEntry[] = [];
+  const captured: { delegate?: string[]; recordsName?: string; records?: Record<string, string> } = {};
   const count = (k: string) => (calls[k] = (calls[k] ?? 0) + 1);
   const fleet: FleetAgent[] = [
     { ensName: 'good.fleet.darwinpool.eth', genome: genome('good'), hederaAccountId: '0.0.1' },
@@ -68,8 +69,10 @@ function makeDeps(opts: { failOnceAfterCreate?: boolean } = {}) {
         }
         return { ensName: `${label}.fleet.darwinpool.eth`, node: `0xnode-${label}`, txIds: ['0xmint'] };
       },
-      delegateEac: async () => (count('delegate'), ['0xdelegate']),
-      writeRecords: async (_n, r) => (count('records'), calls['recordKeys'] = Object.keys(r).length, ['0xrecords']),
+      delegateEac: async (p, c) => (count('delegate'), (captured.delegate = [p, c]), ['0xdelegate']),
+      writeRecords: async (n, r) => (
+        count('records'), (captured.recordsName = n), (captured.records = r), (calls['recordKeys'] = Object.keys(r).length), ['0xrecords']
+      ),
       signConsent: async () => '0xsig',
     },
     hedera: {
@@ -103,7 +106,7 @@ function makeDeps(opts: { failOnceAfterCreate?: boolean } = {}) {
       addAgent: async (a) => void fleet.push(a),
     },
   };
-  return { deps, calls, hcsLog };
+  return { deps, calls, hcsLog, captured };
 }
 
 const mk = (deps: EvolutionDeps, file: string) =>
@@ -126,6 +129,23 @@ describe('mutation', () => {
     for (const v of Object.values(w)) expect(v).toBeGreaterThanOrEqual(0);
     expect(a.child.riskAppetite).toBeLessThanOrEqual(1);
     expect(genomeDiff(genome('p'), a.child).length).toBeGreaterThan(0);
+  });
+  it('keeps every gaussian-mutated field in bounds across seeds', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const { child } = mutateGenome(genome('p'), { childLabel: 'c', childEnsName: 'c.eth', generation: 1, mutationRate: 0.5, rng: makeSeededRng(seed) });
+      expect(child.riskAppetite).toBeGreaterThanOrEqual(0);
+      expect(child.riskAppetite).toBeLessThanOrEqual(1);
+      expect(child.quotePriceUsdc).toBeGreaterThanOrEqual(0);
+      expect(child.llmCallCadence).toBeGreaterThanOrEqual(1);
+      expect(child.hedgingPolicy.toxicityTrigger).toBeLessThanOrEqual(1);
+      expect(child.parentId).toBe('p');
+    }
+  });
+  it('seeded rng is deterministic and differs by seed', () => {
+    const a = makeSeededRng(5);
+    const b = makeSeededRng(5);
+    expect([a(), a(), a()]).toEqual([b(), b(), b()]);
+    expect(makeSeededRng(5)()).not.toBe(makeSeededRng(6)());
   });
   it('swaps model when swapProb=1', () => {
     const { child } = mutateGenome(genome('p'), { childLabel: 'c', childEnsName: 'c.eth', generation: 1, mutationRate: 0.1, swapProb: 1, rng: makeSeededRng(3) });
@@ -157,9 +177,25 @@ describe('scoring', () => {
 
 describe('engine', () => {
   it('runs a full epoch close', async () => {
-    const { deps, calls, hcsLog } = makeDeps();
+    const { deps, calls, hcsLog, captured } = makeDeps();
     const engine = mk(deps, tmpFile());
     const r = await engine.closeEpoch({ epochId: 'e1' });
+    expect(captured.delegate).toEqual(['good.fleet.darwinpool.eth', 'good-g1.fleet.darwinpool.eth']);
+    expect(captured.recordsName).toBe('good-g1.fleet.darwinpool.eth');
+    const keys = Object.keys(captured.records!);
+    expect(keys.some((k) => k.startsWith('agent-registration[0xreg][7]'))).toBe(true);
+    for (const k of ['agent-context', 'agent-endpoint[web]', 'agent-consent', 'hcs14.uaid', 'darwinpool.status', 'darwinpool.parent']) expect(keys).toContain(k);
+    expect(captured.records!['agent-consent']).toBe('0xsig');
+    expect(captured.records!['hcs14.uaid']).toBe('uaid:1');
+    expect(captured.records!['darwinpool.parent']).toBe('good.fleet.darwinpool.eth');
+    expect(r.spawnedChild?.auctionAddress).toBe('0xauction');
+    expect(r.txIds).toEqual(expect.arrayContaining(['0xcca', '0xerc', '0xdelegate', '0xrecords', '0xmint']));
+    const spec = hcsLog.find((e) => e.action === 'speciate')!;
+    expect(spec.parent).toBe('good.fleet.darwinpool.eth');
+    expect(Object.keys(spec.genomeDiff ?? {}).length).toBeGreaterThan(0);
+    expect(spec.txIds.length).toBeGreaterThan(0);
+    expect(hcsLog.find((e) => e.action === 'cca_launched')!.txIds).toContain('0xcca');
+    expect(hcsLog.filter((e) => e.action === 'prune').map((e) => e.agent).sort()).toEqual(['bad.fleet.darwinpool.eth', 'wash.fleet.darwinpool.eth']);
     expect(r.prunedAgents).toContain('wash.fleet.darwinpool.eth');
     expect(r.prunedAgents).toContain('bad.fleet.darwinpool.eth');
     expect(r.spawnedChild?.parent).toBe('good.fleet.darwinpool.eth');
