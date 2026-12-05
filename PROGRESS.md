@@ -5,9 +5,11 @@
 
 ## Resource & Credit Budget
 
-- **Mel credit budget (DarwinPool only):** `2,000` credits max
-- **Credits spent so far:** `~1,844.74 / 2,000` (exact across all JSONL logs: `1,774.74` + Phase 2 `<= 70`; remaining: `~155.26`)
-- **Active DarwinPool background PIDs:** none
+- **Mel credit budget (DarwinPool only):** `2,500` credits max (`2,000` initial + `500` added by user)
+- **Credits spent so far:** `<= 2,224.30 / 2,500` (exact measured `2,154.30` + Phase 2 `<= 70`; remaining `>= 275.70`)
+  - Overnight Phases 1–9: `<= 1,844.73` (`1,774.73` measured + `<= 70` Phase 2 timeout)
+  - Continuation Priorities 1–5: `379.57` exact (`p1-ensv2: 46.50`, `p1p2: 43.76`, `p1p2-fix: 39.10`, `ens-adapter: 40.00`, `p3p4-live: 81.13`, `live-feeds-fix: 7.18`, `tavily-fix: 15.45`, `p5-docs: 50.30`, `p5-docs2: 56.15`)
+- **Active DarwinPool background PIDs:** local PostgreSQL 18.7 `209441` (native, db `darwinpool_testnet`, port `5439`, `shared_buffers=64MB`; `dockerd` is not running on host), Indexer `269923` (port `3412`), live x402 gateway + 3 agents + x402 market-data server `268159` (ports `3411` & `3413`); ~370 MB total RSS, under the 3 GB budget
 - **Assigned DarwinPool ports:**
   - Web app: `3410`
   - x402 gateway: `3411`
@@ -109,6 +111,14 @@
 - [x] `FEEDBACK.md` — detailed Uniswap v4 + CCA v1.1.0 + Trading API v1 feedback
 - [x] `docs/ARCHITECTURE.md`, `docs/ECONOMICS.md`, `docs/SECURITY.md`, `docs/DEMO.md` (3:00–3:30 human voiceover script), `docs/ADDRESSES.md`, `docs/DECISIONS.md`
 - [x] `AI_DISCLOSURE.md` fully updated through Phase 8
+
+### Continuation Priorities 1–4 (2026-12-05) — COMPLETE
+- [x] Priority 1: ENSv2 live on Sepolia — `darwinpool.eth`, `fleet.darwinpool.eth` subregistries, PermissionedResolver, `ENSv2FleetRoleAdapter`, 3 live agent subnames; `FleetController.configureENS` wired, `isAgentQuoteEligible == true` for all 3 agents
+- [x] Priority 2: 44/44 Foundry (0 skipped) incl. live Sepolia fork tests (`testSepoliaPoolManager`, `testDeployedHookLiveAgentAndPrunedThrowaway`) and `ENSv2FleetRoleAdapterTest` 3/3; with 338/338 Vitest and 6/6 Playwright = 388 passing tests
+- [x] Priority 3: live Hedera Testnet 3-agent x402 + HCS + Indexer + Postgres stack (PNL_LEDGER 12 entries, DECISIONS 9 entries)
+- [x] Priority 4: live guardrailed SaucerSwap V2 Testnet hedge by `meanrev-02` (10 HBAR -> 0.438641 USDC, tx `0.0.11739010@1796447689.873547533`)
+- [x] Priority 5: docs updated to live verified state
+- [ ] Real non-builder epoch close remains open — agents are never rigged or force-pruned
 
 ### Phase 9: Deployment & Real Epoch Run
 - [x] Deployed `FleetController` (`0x86de9fc1e27aa236aaa2b61a80c8137618c1ae0f`), `DarwinFeeHook` (`0xbc7b734B87E6794370E754a74Da0a15C47e3E0c4`), and `SpeciationLauncher` (`0x202c2b522c5e2d21319df2dc027a887a7b61ae8f`, wired to official CCA factory `0x0000ccaDF55C911a2FbC0BB9d2942Aa77c6FAa1D`) live on Ethereum Sepolia; registered 3 starting agents; initialized flagship dynamic-fee v4 pool (`0x3627db593b0de04f6101937aba8624189eb2001537a61fd0ca50660c37f82a66`); recorded in `docs/ADDRESSES.md`

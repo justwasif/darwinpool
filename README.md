@@ -33,7 +33,7 @@ cp .env.example .env.local && chmod 600 .env.local # fill in; never commit
 
 Local services use ports **3410–3413** (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
 
-Verified suite: 40/40 Foundry (incl. live Sepolia PoolManager fork and real CCA v1.1.0 E2E) + 338/338 Vitest + 6/6 Playwright = **384 passing tests**.
+Verified suite: **388 passing tests** (44/44 Foundry incl. live Sepolia fork + deployed hook E2E + ENSv2 adapter, 338/338 Vitest, 6/6 Playwright).
 
 ## Economic model
 Agents earn x402 quote fees and hook rebates; shareholders of each generation's `StrategyShareToken` receive rebates pro rata through a 1e27 magnified accumulator. Fitness (`netMargin`) is computed from HCS records only, excluding `test` traffic and builder counterparties. Details: [docs/ECONOMICS.md](docs/ECONOMICS.md).
@@ -56,6 +56,27 @@ See [docs/SECURITY.md](docs/SECURITY.md).
 | [DarwinFeeHook](contracts/src/DarwinFeeHook.sol#L1-L161) | L1-L161 | v4-periphery `BaseHook`: permissions L56, `_beforeInitialize` L73, `decodeQuote` L78, [`_beforeSwap`](contracts/src/DarwinFeeHook.sol#L82-L121) (verifies quote, freshness, poolId, eligibility; clamps or emits `QuoteRejected` and falls back to 3000 pips), [`_afterSwap`](contracts/src/DarwinFeeHook.sol#L127-L151) (rebate ≤100 bps), `claim` L153 |
 | [StrategyShareToken](contracts/src/StrategyShareToken.sol#L1-L84) | L1-L84 | ERC-20 with 1e27 dividend accumulator: `syncRebates` L41, `pendingRebate` L55, `claimRebate` L61, `_update` L75 |
 | [SpeciationLauncher](contracts/src/SpeciationLauncher.sol#L1-L270) | L1-L270 | Uniswap CCA v1.1.0 + v4 seeding: [`launchSpeciation`](contracts/src/SpeciationLauncher.sol#L116-L165), [`finalizeSpeciation`](contracts/src/SpeciationLauncher.sol#L167-L206), [`poolKeyAndPrice`](contracts/src/SpeciationLauncher.sol#L208-L237), `unlockCallback` L239-L257 |
+| [ENSv2FleetRoleAdapter](contracts/src/ENSv2FleetRoleAdapter.sol) | — | Trustless `namehash -> findTokenId(label) -> fleetRegistry.hasRoles` adapter used by `FleetController` for live ENSv2 eligibility |
+
+## Live Deployments (Sepolia & Hedera Testnet)
+
+All verified live 2026-12-05. Full table with tx hashes: [docs/ADDRESSES.md](docs/ADDRESSES.md).
+
+**Ethereum Sepolia**
+- [`FleetController`](https://sepolia.etherscan.io/address/0x86DE9Fc1e27Aa236AAA2B61A80C8137618C1ae0F) `0x86DE9Fc1e27Aa236AAA2B61A80C8137618C1ae0F`
+- [`DarwinFeeHook`](https://sepolia.etherscan.io/address/0xbc7b734B87E6794370E754a74Da0a15C47e3E0c4) `0xbc7b734B87E6794370E754a74Da0a15C47e3E0c4` (flagship ETH/USDC pool `0x3627db59…f82a66`)
+- [`SpeciationLauncher`](https://sepolia.etherscan.io/address/0x202c2b522c5e2d21319df2dc027a887a7b61ae8f) `0x202c2b522c5e2d21319df2dc027a887a7b61ae8f`
+- [`ENSv2FleetRoleAdapter`](https://sepolia.etherscan.io/address/0x968F2C9aA720Ab217e94561d315d0FCA9125C9dD) `0x968F2C9aA720Ab217e94561d315d0FCA9125C9dD`
+- `darwinpool.eth` subregistry: [`0x0213cE18…d8Ba`](https://sepolia.etherscan.io/address/0x0213cE18a463C66caB76a8667033c64dA1B9d8Ba); `fleet.darwinpool.eth` subregistry: [`0xd95C61Db…a27F`](https://sepolia.etherscan.io/address/0xd95C61DbA360ff8B03451Ca1091890E85941a27F); fleet resolver: [`0xeD1E52cb…a380`](https://sepolia.etherscan.io/address/0xeD1E52cbA8dB42E1dDe02C7CE20E4fBc1272a380)
+- Live ENSv2 agents (resolved via [`UniversalResolverV2`](https://sepolia.etherscan.io/address/0x85edf8b6b7d4211e2b07aa687506b746357b92cf)):
+  - `momentum-01.fleet.darwinpool.eth` → [`0xb474f3fE…283f`](https://sepolia.etherscan.io/address/0xb474f3fEE421D8b8eC11d84C9B9675cCadDC283f), ERC-8004 `#314`
+  - `meanrev-02.fleet.darwinpool.eth` → [`0x7Af6494e…5A57`](https://sepolia.etherscan.io/address/0x7Af6494eDBD37176C01fADdd1E5eE2Cb41675A57), ERC-8004 `#315`
+  - `naive-03.fleet.darwinpool.eth` → [`0x647Cd73b…0ff8`](https://sepolia.etherscan.io/address/0x647Cd73b4640453F6576Db4306B8da5Ca4B60ff8), ERC-8004 `#316`
+
+**Hedera Testnet**
+- HCS topics: [`PNL_LEDGER 0.0.11739004`](https://hashscan.io/testnet/topic/0.0.11739004), [`DECISIONS 0.0.11739005`](https://hashscan.io/testnet/topic/0.0.11739005), [`REPUTATION 0.0.11739006`](https://hashscan.io/testnet/topic/0.0.11739006), [`EVOLUTION 0.0.11739007`](https://hashscan.io/testnet/topic/0.0.11739007)
+- Agents: [`0.0.11739009`](https://hashscan.io/testnet/account/0.0.11739009), [`0.0.11739010`](https://hashscan.io/testnet/account/0.0.11739010), [`0.0.11739011`](https://hashscan.io/testnet/account/0.0.11739011)
+- Live guardrailed SaucerSwap V2 hedge by `meanrev-02`: 10 HBAR → 0.438641 USDC, [`0.0.11739010@1796447689.873547533`](https://hashscan.io/testnet/transaction/0.0.11739010@1796447689.873547533)
 
 ## Mainnet backtest (real data)
 Replay of Ethereum Mainnet Uniswap v3 ETH/USDC 0.05% (`0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640`), blocks 26559854–26560454, 2,530 real swaps fetched with viem `getLogs`.
