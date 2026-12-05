@@ -221,6 +221,7 @@ export interface EvmPublicClient {
     fromBlock: bigint;
     toBlock: bigint;
   }): Promise<EvmLogLike[]>;
+  getBlockNumber?: () => Promise<bigint>;
 }
 
 export interface EvmAddresses {
@@ -283,7 +284,13 @@ export class EvmEventIngestor {
   async runOnce(): Promise<number> {
     const cursor = await this.store.getCursor(this.cursorKey());
     const fromBlock = cursor ? BigInt(cursor) : this.startBlock;
-    const toBlock = fromBlock + this.blockRange;
+    let toBlock = fromBlock + this.blockRange;
+    const hasHead = typeof this.publicClient.getBlockNumber === 'function';
+    if (hasHead) {
+      const head = await (this.publicClient.getBlockNumber as () => Promise<bigint>)();
+      if (fromBlock > head) return 0;
+      if (toBlock > head) toBlock = head;
+    }
     let ingested = 0;
     for (const target of this.targets()) {
       const logs = await this.publicClient.getLogs({
@@ -297,7 +304,7 @@ export class EvmEventIngestor {
         if (ok) ingested += 1;
       }
     }
-    await this.store.setCursor(this.cursorKey(), toBlock.toString());
+    await this.store.setCursor(this.cursorKey(), (hasHead ? toBlock + 1n : toBlock).toString());
     return ingested;
   }
 

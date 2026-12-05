@@ -119,6 +119,14 @@ const GEMINI_TOKEN_RATES_PER_1M: Record<string, { input: number; output: number 
   'gemini-2.5-pro': { input: 1.25, output: 10.0 },
   'gemini-2.5-flash': { input: 0.3, output: 2.5 },
   'gemini-2.5-flash-lite': { input: 0.1, output: 0.4 },
+  'gemini-3-flash-preview': { input: 0.15, output: 0.6 },
+  'gemini-3.1-flash-lite': { input: 0.05, output: 0.2 },
+};
+
+const GEMINI_404_FALLBACK: Record<string, string> = {
+  'gemini-2.5-pro': 'gemini-3-flash-preview',
+  'gemini-2.5-flash': 'gemini-3-flash-preview',
+  'gemini-2.5-flash-lite': 'gemini-3.1-flash-lite',
 };
 
 export interface X402BuyerOptions {
@@ -254,26 +262,34 @@ export class X402Buyer {
     const apiKey = this.options.geminiApiKey ?? process.env.GEMINI_API_KEY;
     if (!apiKey) throw new Error('Neither X402_INFERENCE_URL nor GEMINI_API_KEY is configured');
     const baseUrl = this.options.geminiBaseUrl ?? GEMINI_API_BASE_URL;
-    const url = `${baseUrl}/${encodeURIComponent(params.model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const response = await this.fetcher(url, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: params.prompt }] }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.1 },
-      }),
-      signal: AbortSignal.timeout(20_000),
-    });
+    const geminiRequest = (model: string): Promise<Response> =>
+      this.fetcher(`${baseUrl}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: params.prompt }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.1 },
+        }),
+        signal: AbortSignal.timeout(20_000),
+      });
+
+    let effectiveModel = params.model;
+    let response = await geminiRequest(effectiveModel);
+    if (response.status === 404 && GEMINI_404_FALLBACK[params.model]) {
+      await response.body?.cancel().catch(() => {});
+      effectiveModel = GEMINI_404_FALLBACK[params.model]!;
+      response = await geminiRequest(effectiveModel);
+    }
     if (!response.ok) throw new Error(`Gemini REST HTTP ${response.status}`);
     const body = (await response.json()) as {
        responseId?: string;
       candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
       usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
     };
-    const text = body.candidates?.[0]?.content?.parts?.[0]?.text ?? '{}';
+    const text = extractGeminiText(body.candidates?.[0]?.content?.parts);
     const promptTokens = body.usageMetadata?.promptTokenCount ?? Math.ceil(params.prompt.length / 4);
     const outputTokens = body.usageMetadata?.candidatesTokenCount ?? Math.ceil(text.length / 4);
-    const rate = GEMINI_TOKEN_RATES_PER_1M[params.model] ?? { input: 0.5, output: 2.0 };
+    const rate = GEMINI_TOKEN_RATES_PER_1M[effectiveModel] ?? { input: 0.5, output: 2.0 };
     const costUsdc = Number(((promptTokens * rate.input + outputTokens * rate.output) / 1_000_000).toFixed(8));
     if (costUsdc > params.maxBudgetUsdc) {
       throw new X402BudgetExceededError(`Gemini inference cost ${costUsdc} USDC exceeds cap ${params.maxBudgetUsdc}`);
@@ -302,6 +318,29 @@ export class X402Buyer {
       provider: 'gemini',
     };
   }
+}
+
+function extractGeminiText(parts: Array<{ text?: string }> | undefined): string {
+  const raw = parts?.map((p) => p.text ?? '').join('') || '{}';
+  return stripJsonFences(raw);
+}
+
+function stripJsonFences(text: string): string {
+  let out = text.trim();
+  const fenced = out.match(/^```(?:json|JSON)?\s*\n?([\s\S]*?)\n?\s*```$/);
+  if (fenced?.[1]) out = fenced[1].trim();
+  else if (out.startsWith('```')) {
+    out = out.replace(/^```(?:json|JSON)?/, '').replace(/```$/, '').trim();
+  }
+  if (out.startsWith('[')) {
+    try {
+      const arr: unknown = JSON.parse(out);
+      if (Array.isArray(arr)) out = JSON.stringify(arr[0] ?? {});
+    } catch {
+      /* leave as-is; parseInferencePayload reports the real error */
+    }
+  }
+  return out;
 }
 
 function parseInferencePayload(raw: unknown): InferenceAssessment {

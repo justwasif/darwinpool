@@ -162,7 +162,7 @@ export interface NewsSentiment { sentiment: number; urgency: number; itemCount: 
 
 const NewsResponseSchema = z.object({
   results: z.array(z.object({
-    title: z.string(), content: z.string().default(''), score: z.number().optional(), published_date: z.string().optional(),
+    title: z.string(), content: z.string().nullish().transform((v) => v ?? ''), score: z.number().nullish(), published_date: z.string().nullish(),
   })),
 });
 
@@ -223,8 +223,8 @@ export class NewsFeedClient {
     if (!response.ok) throw new Error(`Tavily HTTP ${response.status}`);
     const body = NewsResponseSchema.parse(await response.json());
     return body.results.map((r) => ({
-      title: r.title, content: r.content, ...(r.score === undefined ? {} : { score: r.score }),
-      ...(r.published_date === undefined ? {} : { publishedDate: r.published_date }),
+      title: r.title, content: r.content, ...(r.score == null ? {} : { score: r.score }),
+      ...(r.published_date == null ? {} : { publishedDate: r.published_date }),
     }));
   }
 

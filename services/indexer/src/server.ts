@@ -1,10 +1,10 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serve } from '@hono/node-server';
-import { createPublicClient, http, type PublicClient } from 'viem';
+import { createPublicClient, http } from 'viem';
 import { createIndexerApp, type IndexerNetwork } from './api.js';
 import { PostgresIndexerStore } from './db.js';
-import { EvmEventIngestor, HcsMirrorIngestor, IndexerPoller, type EvmLogLike } from './ingest.js';
+import { EvmEventIngestor, HcsMirrorIngestor, IndexerPoller, type EvmLogLike, type EvmPublicClient } from './ingest.js';
 
 const DEFAULT_PORT = 3412;
 const DEFAULT_POLL_INTERVAL_MS = 15_000;
@@ -49,8 +49,10 @@ export async function startIndexer(): Promise<{ port: number; close: () => Promi
   const rpcUrl = env('EVM_RPC_URL');
   let evm: EvmEventIngestor | undefined;
   if (rpcUrl) {
-    const client = createPublicClient({ transport: http(rpcUrl) }) as unknown as {
-      getLogs: (params: { address: string; event: never; fromBlock: bigint; toBlock: bigint }) => Promise<EvmLogLike[]>;
+    const viemClient = createPublicClient({ transport: http(rpcUrl) });
+    const client: EvmPublicClient = {
+      getLogs: (params) => (viemClient as unknown as { getLogs: (p: unknown) => Promise<EvmLogLike[]> }).getLogs(params),
+      getBlockNumber: () => viemClient.getBlockNumber(),
     };
     evm = new EvmEventIngestor({
       store,
@@ -63,6 +65,7 @@ export async function startIndexer(): Promise<{ port: number; close: () => Promi
       },
       chainId: Number(env('EVM_CHAIN_ID') ?? (network.evm === 'mainnet' ? 1 : 11155111)),
       startBlock: env('EVM_START_BLOCK') ? BigInt(env('EVM_START_BLOCK') as string) : 0n,
+      blockRange: env('EVM_BLOCK_RANGE') ? BigInt(env('EVM_BLOCK_RANGE') as string) : 500n,
     });
   }
 
