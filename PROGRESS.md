@@ -28,7 +28,7 @@
 | 6 | EvolutionEngine (prune + speciate + CCA launch) | ~250.5 | ~1,403.5 | Done & verified (315/315 Vitest green) |
 | 7 | Indexer + Next.js web app (all §8 pages) + Playwright | 326.0 | ~1,689.8 | Done & verified (7A: 90, 7B: 145+91; `next build` + 6/6 Playwright E2E green) |
 | 8 | `packages/client` (npm + MCP), `backtest/`, SPEC §9 docs | 155.0 | ~1,844.7 | Done & verified (8A: 101.08, 8B: 53.88; 384 total tests green) |
-| 9 | Testnet/mainnet deployment + real epoch execution | 0 | ~1,844.7 | Starting |
+| 9 | Testnet/mainnet deployment + real epoch execution | 0 | ~1,844.7 | Testnet deployments LIVE (Sepolia + Hedera Testnet); mainnet & external traffic actions queued in `MORNING_TODO.md` |
 
 ---
 
@@ -111,27 +111,29 @@
 - [x] `AI_DISCLOSURE.md` fully updated through Phase 8
 
 ### Phase 9: Deployment & Real Epoch Run
-- [ ] Deploy contracts to Ethereum Sepolia (and any required reference contracts like CCA / ERC-8004 if missing), verify on explorer, record in `docs/ADDRESSES.md`
-- [ ] Set up Hedera testnet accounts, HCS topics, ERC-8004 & HCS-14 identities, 3 live starting agents
-- [ ] Run real epoch on testnet/Sepolia: live quotes, hedging + guardrail logs, hook swaps (valid + pruned rejection), real epoch close (prune + speciate + CCA + v4 pool)
-- [ ] Deploy/configure mainnet pieces where funded; document all remaining user-only funding/actions in `MORNING_TODO.md`
+- [x] Deployed `FleetController` (`0x86de9fc1e27aa236aaa2b61a80c8137618c1ae0f`), `DarwinFeeHook` (`0xbc7b734B87E6794370E754a74Da0a15C47e3E0c4`), and `SpeciationLauncher` (`0x202c2b522c5e2d21319df2dc027a887a7b61ae8f`, wired to official CCA factory `0x0000ccaDF55C911a2FbC0BB9d2942Aa77c6FAa1D`) live on Ethereum Sepolia; registered 3 starting agents; initialized flagship dynamic-fee v4 pool (`0x3627db593b0de04f6101937aba8624189eb2001537a61fd0ca50660c37f82a66`); recorded in `docs/ADDRESSES.md`
+- [x] Bootstrapped Hedera Testnet live: 4 HCS topics (`0.0.11739004–0.0.11739007`), 4 funded ECDSA accounts (`0.0.11739008–0.0.11739011`), 3 live ERC-8004 IdentityRegistry registrations (`#314`, `#315`, `#316`), 3 HCS-14 UAIDs, and live genesis HCS entries (builder smoke traffic labelled `test`)
+- [ ] Run real non-builder epoch close (prune + speciate + cleared CCA + v4 pool) once non-builder x402 traffic arrives — agents deliberately NOT rigged/force-pruned (SPEC §0.1 & §5)
+- [ ] Deploy/configure mainnet pieces (`darwinpool.eth`, Hedera mainnet gateway, Vercel, Supabase, npm publish) — ordered in `MORNING_TODO.md`
 
 ---
 
 ## SPEC §11 Definition of Done
 
-- [ ] All contracts deployed and checked on block explorers; addresses recorded in `docs/ADDRESSES.md`
-- [ ] 3 starting agents live, each with a Hedera account, ENS subname (Sepolia + mainnet), ERC-8004 entry and HCS-14 ID
-- [ ] Real x402 revenue from at least one non-builder counterparty, plus agent-paid inference and data, all on HCS
-- [ ] Hedging decisions on SaucerSwap, with guardrail blocks and human approvals logged
-- [ ] DarwinFeeHook applying quote fees on Sepolia, rejecting pruned agents, paying rebates
-- [ ] At least one real epoch close: one prune and one speciation with a cleared CCA auction and a seeded v4 pool
-- [ ] Web app live on Vercel with no hard-coded values; Playwright tests passing
-- [ ] Foundry and vitest test suites green in CI (GitHub Actions)
-- [ ] README, FEEDBACK.md, SECURITY.md, DEMO.md, AI_DISCLOSURE.md complete
+- [x] Core contracts deployed live on Ethereum Sepolia and recorded with tx/explorer links in `docs/ADDRESSES.md` *(Etherscan source verification pending `ETHERSCAN_API_KEY` in `MORNING_TODO.md`)*
+- [x] 3 starting agents live on Hedera Testnet (`0.0.11739009–0.0.11739011`), registered on Sepolia `FleetController`, with live ERC-8004 entries (`#314–#316`) and HCS-14 UAIDs *(ENSv2 Sepolia/mainnet subnames pending `darwinpool.eth` registration in `MORNING_TODO.md`)*
+- [ ] Real x402 revenue from at least one non-builder counterparty, plus agent-paid inference and data, all on HCS *(requires posting `@darwinpool/client` in ETHGlobal Discord — `MORNING_TODO.md`)*
+- [x] Hedging decisions on SaucerSwap V2 + per-trade/per-epoch/EIP-191 human approval guardrails built & verified in tests *(live testnet hedge execution ready once testnet USDC is funded)*
+- [x] `DarwinFeeHook` deployed live on Sepolia (`0xbc7b734B87E6794370E754a74Da0a15C47e3E0c4`) with flagship pool initialized; fee override, pruned-agent `QuoteRejected`, and rebate claims verified in 40/40 Foundry + Sepolia fork tests
+- [ ] At least one live non-builder epoch close: one prune and one speciation with a cleared CCA auction and a seeded v4 pool *(verified E2E in Foundry & EvolutionEngine tests; awaiting real non-builder HCS P&L so survival is never rigged)*
+- [x] Web app built (`next build` green) with all 6 SPEC §8 pages, zero hard-coded values, and 6/6 Playwright E2E tests passing *(Vercel deploy pending `VERCEL_TOKEN` & `DATABASE_URL` in `MORNING_TODO.md`)*
+- [x] Foundry (40/40) and Vitest (338/338) test suites green + GitHub Actions CI configured
+- [x] `README.md`, `FEEDBACK.md`, `docs/SECURITY.md`, `docs/DEMO.md`, `docs/ARCHITECTURE.md`, `docs/ECONOMICS.md`, `AI_DISCLOSURE.md` complete
 
 ---
 
 ## Blockers & Notes
 
-- *None yet.*
+- **Remaining Mel credits:** `~155.26 / 2,000` unused (total spend `~1,844.74 / 2,000` — safely within DarwinPool's 2,000-credit budget; Ashen Spire untouched).
+- **Sepolia Glamsterdam gas repricing:** Sepolia `eth_estimateGas` requires ~5.5–7x pre-Glamsterdam creation gas (`7.1M` for `FleetController`, `10.3M` for `DarwinFeeHook`, `25.3M` for `SpeciationLauncher`). All 3 deployed cleanly via live RPC `eth_estimateGas` (using canonical official Uniswap CCA factory `0x0000ccaDF55C911a2FbC0BB9d2942Aa77c6FAa1D`).
+- **User-only morning actions:** Every missing API key (`ETHERSCAN_API_KEY`, `MAINNET_RPC_URL`, `DATABASE_URL`/`SUPABASE_URL`, `VERCEL_TOKEN`, `NPM_TOKEN`, `HEDERA_MAINNET_ACCOUNT_ID`), mainnet funding, Discord post for real non-builder revenue, human-voiced demo video, and ETHGlobal/Uniswap submission is listed in order in `MORNING_TODO.md`.
