@@ -9,7 +9,7 @@
 - **Credits spent so far:** `<= 2,312.92 / 2,500` (exact measured `2,242.92` before this doc pass + Phase 2 `<= 70`; remaining `>= 187.08`)
   - Overnight Phases 1–9: `<= 1,844.73` (`1,774.73` measured + `<= 70` Phase 2 timeout)
   - Continuation Priorities 1–5: `379.57` exact (`p1-ensv2: 46.50`, `p1p2: 43.76`, `p1p2-fix: 39.10`, `ens-adapter: 40.00`, `p3p4-live: 81.13`, `live-feeds-fix: 7.18`, `tavily-fix: 15.45`, `p5-docs: 50.30`, `p5-docs2: 56.15`)
-- **Active DarwinPool background PIDs:** local PostgreSQL 18.7 `20385` (native, db `darwinpool_testnet`, port `5439`, `shared_buffers=64MB`; `dockerd` is not running on host), Indexer `20784` (port `3412`), live x402 gateway + 3 agents + x402 market-data server `20786` (ports `3411` & `3413`); ~511 MB total RSS, under the 3 GB budget
+- **Active DarwinPool background PIDs:** local PostgreSQL 18.7 `20385` (native, db `darwinpool_testnet`, port `5439`, `shared_buffers=64MB`; `dockerd` is not running on host), Indexer `20784` (port `3412`), live x402 gateway + 3 agents + the fleet's own market-data endpoint (sold to outsiders, never bought by our agents) `20786` (ports `3411` & `3413`); ~511 MB total RSS, under the 3 GB budget
 - **Assigned DarwinPool ports:**
   - Web app: `3410`
   - x402 gateway: `3411`

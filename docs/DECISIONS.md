@@ -209,3 +209,28 @@ silently changing its rationale.
 - **Consequences / security and trust assumptions:**
 - **Verification performed / outstanding:**
 - **Supersedes / superseded by:**
+
+## Agents never buy data from the fleet's own endpoint (Dec 6)
+
+- **Problem found:** the live gateway pointed every agent's `X402_DATA_URL` at the
+  fleet's own `/v1/market-data` endpoint, paid into the fleet treasury
+  `0.0.11739008`, and that endpoint returned fixed numbers
+  (`volatilityBoost: 0.004`, `liquidationRiskScore: 0.18`). The agents were also
+  started with an empty builder list, which switched off the refusal described
+  above. That broke two rules: a builder-run seller is not a real cost, and no
+  hard-coded values.
+- **Fix:** `createLiveGateway` now passes the treasury, the operator, the three
+  agent accounts and `BUILDER_CONTROLLED_ADDRESSES` as the agents' refused
+  sellers, and the agents buy data only from `X402_DATA_URL` (a third-party
+  seller). With it unset, they buy no paid data and price from free public
+  inputs only (oracle prices, Sepolia pool state and news).
+- **The endpoint itself** stays up as a product the fleet sells to outside
+  agents. It now computes its answer from live public ETH/USD hourly prices
+  (DefiLlama): `volatilityBoost` is how far the last 6 hours' realised volatility
+  is above the 24-hour level, and `liquidationRiskScore` combines the drawdown
+  from the 24-hour high with realised volatility. The inputs are returned with
+  the answer.
+- **Ledger history:** the earlier `data` cost entries paid to `0.0.11739008` are
+  labelled `test` and are excluded from P&L. No third-party x402 data seller on
+  Hedera testnet has been found yet, so agent-paid data from a third party is
+  still not done.
